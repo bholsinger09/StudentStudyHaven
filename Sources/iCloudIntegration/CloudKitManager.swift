@@ -82,6 +82,8 @@ public actor CloudKitManager {
     
     /// Query records from private database using CKQueryOperation
     public func query(recordType: String, predicate: NSPredicate = NSPredicate(value: true)) async throws -> [CKRecord] {
+        print("🌐 CloudKitManager.query() - recordType: \(recordType), predicate: \(predicate)")
+        
         return try await withCheckedThrowingContinuation { continuation in
             let query = CKQuery(recordType: recordType, predicate: predicate)
             let operation = CKQueryOperation(query: query)
@@ -90,6 +92,7 @@ public actor CloudKitManager {
             
             operation.recordMatchedBlock = { _, result in
                 if case .success(let record) = result {
+                    print("   📦 Query matched record: \(record.recordID.recordName)")
                     results.append(record)
                 }
             }
@@ -97,8 +100,10 @@ public actor CloudKitManager {
             operation.queryResultBlock = { result in
                 do {
                     _ = try result.get()
+                    print("🌐 CloudKitManager.query() - Completed with \(results.count) results")
                     continuation.resume(returning: results)
                 } catch {
+                    print("❌ CloudKitManager.query() - Error: \(error)")
                     continuation.resume(throwing: CloudKitError.networkError(error))
                 }
             }

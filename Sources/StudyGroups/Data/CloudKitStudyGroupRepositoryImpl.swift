@@ -27,15 +27,29 @@ public class CloudKitStudyGroupRepositoryImpl: StudyGroupRepositoryProtocol {
     
     /// Fetch all study groups for a user
     public func getStudyGroups(for userId: String) async throws -> [StudyGroup] {
+        print("🔍 CloudKitStudyGroupRepositoryImpl.getStudyGroups() - Starting query for userId: '\(userId)'")
+        
         let predicate = NSPredicate(format: "memberIds CONTAINS %@", userId)
+        print("🔍 CloudKitStudyGroupRepositoryImpl: Predicate format: memberIds CONTAINS %@")
+        
         let records = try await cloudKitManager.query(
             recordType: recordType,
             predicate: predicate
         )
         
+        print("🔍 CloudKitStudyGroupRepositoryImpl: Query returned \(records.count) records")
+        
         let groups = records.compactMap { record in
-            StudyGroup.fromCKRecord(record)
+            let group = StudyGroup.fromCKRecord(record)
+            if let group = group {
+                print("   ✅ Record converted to StudyGroup: \(group.name) (members: \(group.memberIds.count))")
+            } else {
+                print("   ❌ Failed to convert record to StudyGroup")
+            }
+            return group
         }
+        
+        print("🔍 CloudKitStudyGroupRepositoryImpl: Successfully parsed \(groups.count) groups")
         
         // Cache them
         groups.forEach { group in
@@ -90,9 +104,23 @@ public class CloudKitStudyGroupRepositoryImpl: StudyGroupRepositoryProtocol {
     
     /// Create a new study group
     public func createStudyGroup(_ studyGroup: StudyGroup) async throws -> StudyGroup {
+        print("💾 CloudKitStudyGroupRepositoryImpl.createStudyGroup() - Creating: \(studyGroup.name)")
+        print("   - ID: \(studyGroup.id)")
+        print("   - memberIds: \(studyGroup.memberIds)")
+        print("   - createdBy: \(studyGroup.createdBy)")
+        
         let record = studyGroup.toCKRecord()
         
+        print("💾 CloudKitStudyGroupRepositoryImpl: Converting to CKRecord...")
+        if let memberIds = record["memberIds"] {
+            print("   - Record has memberIds: \(memberIds)")
+        } else {
+            print("   - ❌ Record has NO memberIds!")
+        }
+        
         _ = try await cloudKitManager.save(record: record)
+        print("💾 CloudKitStudyGroupRepositoryImpl: Saved to CloudKit successfully")
+        
         groupCache[studyGroup.id] = studyGroup
         
         // Notify subscribers
