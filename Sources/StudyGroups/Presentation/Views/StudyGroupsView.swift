@@ -76,6 +76,7 @@ public struct StudyGroupsView: View {
                     CreateStudyGroupView(
                         viewModel: CreateStudyGroupViewModel(
                             createStudyGroupUseCase: createStudyGroupUseCase,
+                            studyGroupRepository: viewModel.studyGroupRepository,
                             userId: userId,
                             collegeId: collegeId
                         ),

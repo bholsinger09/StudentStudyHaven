@@ -224,9 +224,19 @@ public class CloudKitStudyGroupRepositoryImpl: StudyGroupRepositoryProtocol {
     
     /// Observe all study groups for a user
     public func observeStudyGroups(for userId: String) -> AnyPublisher<[StudyGroup], Never> {
-        // Return cached groups immediately, then listen for updates
+        // Return cached groups immediately, or load them
         if let cached = groupsForUserCache[userId] {
             groupsSubject.send(cached)
+        } else {
+            // Load groups in background if not cached
+            Task {
+                do {
+                    let groups = try await self.getStudyGroups(for: userId)
+                    self.groupsSubject.send(groups)
+                } catch {
+                    print("Error loading study groups: \(error)")
+                }
+            }
         }
         
         return groupsSubject.eraseToAnyPublisher()

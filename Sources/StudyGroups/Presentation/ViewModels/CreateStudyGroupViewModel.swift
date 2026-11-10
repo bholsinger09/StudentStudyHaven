@@ -14,6 +14,7 @@ public final class CreateStudyGroupViewModel: ObservableObject {
     @Published public var errorMessage: String?
     
     private let createStudyGroupUseCase: CreateStudyGroupUseCase
+    private let studyGroupRepository: StudyGroupRepositoryProtocol
     private let userId: String
     private let collegeId: String
     
@@ -21,10 +22,12 @@ public final class CreateStudyGroupViewModel: ObservableObject {
     
     public init(
         createStudyGroupUseCase: CreateStudyGroupUseCase,
+        studyGroupRepository: StudyGroupRepositoryProtocol,
         userId: String,
         collegeId: String
     ) {
         self.createStudyGroupUseCase = createStudyGroupUseCase
+        self.studyGroupRepository = studyGroupRepository
         self.userId = userId
         self.collegeId = collegeId
     }
@@ -55,6 +58,9 @@ public final class CreateStudyGroupViewModel: ObservableObject {
                 maxMembers: maxMembersInt,
                 isPublic: isPublic
             )
+            
+            // Refresh the groups list so observers get the new group
+            _ = try await studyGroupRepository.getStudyGroups(for: userId)
             
             onGroupCreated?(group)
             isLoading = false
