@@ -73,20 +73,30 @@ public struct StudyGroupsView: View {
             }
             .sheet(isPresented: $showCreateSheet) {
                 NavigationStack {
+                    let createVM = CreateStudyGroupViewModel(
+                        createStudyGroupUseCase: createStudyGroupUseCase,
+                        studyGroupRepository: viewModel.studyGroupRepository,
+                        userId: userId,
+                        collegeId: collegeId
+                    )
+                    
                     CreateStudyGroupView(
-                        viewModel: CreateStudyGroupViewModel(
-                            createStudyGroupUseCase: createStudyGroupUseCase,
-                            studyGroupRepository: viewModel.studyGroupRepository,
-                            userId: userId,
-                            collegeId: collegeId
-                        ),
+                        viewModel: createVM,
                         onDismiss: {
                             showCreateSheet = false
                             Task {
+                                print("🔄 StudyGroupsView: onDismiss - calling loadMyGroups()")
                                 await viewModel.loadMyGroups()
                             }
                         }
                     )
+                    .onAppear {
+                        // Set the refresh callback
+                        createVM.onRefreshNeeded = {
+                            print("🔄 CreateStudyGroupView: onRefreshNeeded called")
+                            await viewModel.loadMyGroups()
+                        }
+                    }
                 }
             }
             .sheet(isPresented: $showJoinSheet) {

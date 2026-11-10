@@ -41,11 +41,19 @@ public final class StudyGroupListViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
         
+        print("📱 StudyGroupListViewModel.loadMyGroups() - Starting for userId: \(userId)")
+        
         do {
             myGroups = try await getStudyGroupsUseCase.execute(for: userId)
+            print("📱 StudyGroupListViewModel.loadMyGroups() - Loaded \(myGroups.count) groups")
+            for group in myGroups {
+                print("   ✅ Group: \(group.name) (ID: \(group.id))")
+            }
         } catch let error as AppError {
+            print("❌ StudyGroupListViewModel.loadMyGroups() - AppError: \(error.localizedDescription)")
             errorMessage = error.localizedDescription
         } catch {
+            print("❌ StudyGroupListViewModel.loadMyGroups() - Error: \(error)")
             errorMessage = "Failed to load study groups"
         }
         

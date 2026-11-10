@@ -19,6 +19,7 @@ public final class CreateStudyGroupViewModel: ObservableObject {
     private let collegeId: String
     
     public var onGroupCreated: ((StudyGroup) -> Void)?
+    public var onRefreshNeeded: (() async -> Void)?
     
     public init(
         createStudyGroupUseCase: CreateStudyGroupUseCase,
@@ -59,8 +60,21 @@ public final class CreateStudyGroupViewModel: ObservableObject {
                 isPublic: isPublic
             )
             
+            print("✅ CreateStudyGroupViewModel: Group created - \(group.name)")
+            
             // Refresh the groups list so observers get the new group
-            _ = try await studyGroupRepository.getStudyGroups(for: userId)
+            do {
+                _ = try await studyGroupRepository.getStudyGroups(for: userId)
+                print("✅ CreateStudyGroupViewModel: Groups refreshed from repository")
+            } catch {
+                print("⚠️ CreateStudyGroupViewModel: Failed to refresh groups - \(error)")
+            }
+            
+            // Trigger refresh in parent view model
+            if let onRefreshNeeded = onRefreshNeeded {
+                await onRefreshNeeded()
+                print("✅ CreateStudyGroupViewModel: Refresh callback executed")
+            }
             
             onGroupCreated?(group)
             isLoading = false
