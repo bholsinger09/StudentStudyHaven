@@ -1,0 +1,225 @@
+================================================================================
+  CLOUDKIT PRODUCTION SCHEMA - QUICK SETUP CHECKLIST
+================================================================================
+
+ERROR: "Cannot create new type StudyGroup in production schema"
+CAUSE: CloudKit Production environment has no schema defined
+
+================================================================================
+BEFORE YOU START
+================================================================================
+
+☐ Go to https://iCloud.developer.apple.com
+☐ Sign in with Apple Developer account
+☐ Select your team
+☐ Select your app bundle ID
+☐ Select your CloudKit container
+☐ ** CRITICAL: Switch to PRODUCTION environment (top right) **
+
+================================================================================
+RECORD TYPES TO CREATE (in this order)
+================================================================================
+
+For EACH record type below:
+  1. Click "+ Record Type" button
+  2. Enter the exact name shown
+  3. Click "Create"
+  4. Add all fields from the list below
+  5. Create indexes from the list below
+
+================================================================================
+RECORD TYPE #1: Class
+================================================================================
+
+Fields (copy field name, select type, check boxes as noted):
+  id                String    ☑ Queryable  ☑ Required
+  userId            String    ☑ Queryable  ☑ Required
+  name              String    ☑ Queryable  ☑ Required
+  courseCode        String    ☑ Queryable  ☑ Required
+  professor         String    ☐ Queryable  ☐ Required
+  location          String    ☐ Queryable  ☐ Required
+  schedule          String    ☐ Queryable  ☐ Required
+  createdAt         Date      ☑ Queryable  ☑ Required
+  updatedAt         Date      ☑ Queryable  ☑ Required
+
+Indexes:
+  ☐ userId (single)
+  ☐ userId + name (composite)
+
+================================================================================
+RECORD TYPE #2: Flashcard
+================================================================================
+
+Fields:
+  id                String    ☑ Queryable  ☑ Required
+  classId           String    ☑ Queryable  ☑ Required
+  userId            String    ☑ Queryable  ☑ Required
+  front             String    ☐ Queryable  ☑ Required
+  back              String    ☐ Queryable  ☑ Required
+  noteIds           String List ☐ Queryable  ☐ Required
+  lastReviewedAt    Date      ☐ Queryable  ☐ Required
+  createdAt         Date      ☑ Queryable  ☑ Required
+  updatedAt         Date      ☑ Queryable  ☑ Required
+
+Indexes:
+  ☐ classId (single)
+  ☐ userId (single)
+  ☐ classId + createdAt (composite)
+
+================================================================================
+RECORD TYPE #3: Assignment
+================================================================================
+
+Fields:
+  id                String    ☑ Queryable  ☑ Required
+  classId           String    ☑ Queryable  ☑ Required
+  title             String    ☑ Queryable  ☑ Required
+  description       String    ☐ Queryable  ☐ Required
+  dueDate           Date      ☑ Queryable  ☑ Required
+  weight            String    ☐ Queryable  ☐ Required
+  pointsPossible    Double    ☐ Queryable  ☐ Required
+  createdAt         Date      ☑ Queryable  ☑ Required
+  updatedAt         Date      ☑ Queryable  ☑ Required
+
+Indexes:
+  ☐ classId (single)
+  ☐ dueDate (single)
+  ☐ classId + dueDate (composite)
+
+================================================================================
+RECORD TYPE #4: Note
+================================================================================
+
+Fields:
+  id                String    ☑ Queryable  ☑ Required
+  classId           String    ☑ Queryable  ☑ Required
+  userId            String    ☑ Queryable  ☑ Required
+  title             String    ☑ Queryable  ☑ Required
+  content           String    ☐ Queryable  ☑ Required
+  tags              String List ☑ Queryable  ☐ Required
+  isPinned          Int       ☑ Queryable  ☐ Required
+  createdAt         Date      ☑ Queryable  ☑ Required
+  updatedAt         Date      ☑ Queryable  ☑ Required
+
+Indexes:
+  ☐ classId (single)
+  ☐ userId (single)
+  ☐ isPinned + createdAt (composite, descending)
+
+================================================================================
+RECORD TYPE #5: StudyGroup
+================================================================================
+
+Fields:
+  id                String    ☑ Queryable  ☑ Required
+  name              String    ☑ Queryable  ☑ Required
+  classId           String    ☑ Queryable  ☑ Required
+  collegeId         String    ☑ Queryable  ☑ Required
+  description       String    ☐ Queryable  ☐ Required
+  createdBy         String    ☑ Queryable  ☑ Required
+  memberIds         String List ☑ Queryable  ☑ Required
+  maxMembers        Int       ☐ Queryable  ☐ Required
+  isPublic          Int       ☑ Queryable  ☑ Required
+  createdAt         String    ☑ Queryable  ☑ Required
+  updatedAt         String    ☑ Queryable  ☑ Required
+
+Indexes:
+  ☐ collegeId (single)
+  ☐ classId (single)
+  ☐ isPublic (single)
+  ☐ collegeId + isPublic (composite)
+  ☐ classId + isPublic (composite)
+
+================================================================================
+RECORD TYPE #6: StudySession
+================================================================================
+
+Fields:
+  id                String    ☑ Queryable  ☑ Required
+  groupId           String    ☑ Queryable  ☑ Required
+  title             String    ☑ Queryable  ☑ Required
+  description       String    ☐ Queryable  ☐ Required
+  startTime         String    ☑ Queryable  ☑ Required
+  endTime           String    ☐ Queryable  ☐ Required
+  status            String    ☑ Queryable  ☑ Required
+  attendeeIds       String List ☑ Queryable  ☐ Required
+  createdAt         String    ☑ Queryable  ☑ Required
+  updatedAt         String    ☑ Queryable  ☑ Required
+
+Indexes:
+  ☐ groupId (single)
+  ☐ startTime (single)
+  ☐ status (single)
+  ☐ groupId + startTime (composite)
+
+================================================================================
+RECORD TYPE #7: GroupMessage
+================================================================================
+
+Fields:
+  id                String    ☑ Queryable  ☑ Required
+  groupId           String    ☑ Queryable  ☑ Required
+  userId            String    ☑ Queryable  ☑ Required
+  content           String    ☐ Queryable  ☑ Required
+  attachmentUrls    String List ☐ Queryable  ☐ Required
+  createdAt         String    ☑ Queryable  ☑ Required
+  updatedAt         String    ☑ Queryable  ☑ Required
+
+Indexes:
+  ☐ groupId (single)
+  ☐ createdAt (single)
+  ☐ groupId + createdAt (composite, descending)
+
+================================================================================
+AFTER CREATING ALL RECORD TYPES
+================================================================================
+
+☐ All 7 record types visible in Schema tab
+☐ All record types show "Ready" status
+☐ All fields have correct types
+☐ All required indexes created
+☐ WAIT 10-15 MINUTES for CloudKit propagation
+☐ Delete app from test device
+☐ Reinstall from App Store
+☐ Try creating a study group
+☐ SUCCESS: No "Cannot create new type" error
+
+================================================================================
+QUICK TROUBLESHOOTING
+================================================================================
+
+Still getting "Cannot create new type StudyGroup"?
+
+1. ⚠️ ARE YOU IN PRODUCTION ENVIRONMENT?
+   Check top-right corner of CloudKit Dashboard
+   Should show "Production Environment" not "Development"
+   
+2. ⚠️ DID YOU WAIT 10-15 MINUTES?
+   CloudKit needs time to replicate changes globally
+   
+3. ⚠️ DID YOU DELETE AND REINSTALL THE APP?
+   Old cached app may still be using Development container
+   Delete app > Install fresh from App Store
+   
+4. ⚠️ ARE FIELD NAMES EXACTLY CORRECT?
+   Check spelling (case-sensitive)
+   No extra spaces
+   
+5. ⚠️ ARE FIELD TYPES CORRECT?
+   String fields: String (not Date)
+   Date fields: Date (not String, unless ISO8601)
+   Arrays: String List (not String)
+   
+6. ✓ If all above pass:
+   Wait 5 more minutes
+   Restart device
+   Try again
+
+================================================================================
+ESTIMATED TIME: 45 minutes total
+  - Setup & field entry: 30 min
+  - CloudKit propagation: 10 min  
+  - Testing: 5 min
+================================================================================
+
+Questions? See CLOUDKIT_COMPLETE_PRODUCTION_SETUP.md for detailed instructions
