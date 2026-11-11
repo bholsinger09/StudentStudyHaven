@@ -14,6 +14,7 @@ public struct SettingsView: View {
     @State private var showingDeleteAccountConfirmation = false
     @State private var showingAbout = false
     @State private var showingDebugLogs = false
+    @State private var isDiagnosticsRunning = false
     @Environment(\.dismiss) private var dismiss
 
     public init() {}
@@ -90,11 +91,20 @@ public struct SettingsView: View {
                                 Divider().background(Color.white.opacity(0.1))
 
                                 SettingsActionRow(
-                                    title: "CloudKit Diagnostics",
+                                    title: isDiagnosticsRunning ? "Running Diagnostics..." : "CloudKit Diagnostics",
                                     icon: "stethoscope",
                                     color: .red
                                 ) {
-                                    CloudKitDiagnostics.shared.runDiagnostics()
+                                    if !isDiagnosticsRunning {
+                                        isDiagnosticsRunning = true
+                                        CloudKitDiagnostics.shared.runDiagnostics()
+                                        
+                                        // Wait 2 seconds for logs to be written, then open Debug Logs
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                                            isDiagnosticsRunning = false
+                                            showingDebugLogs = true
+                                        }
+                                    }
                                 }
 
                                 Divider().background(Color.white.opacity(0.1))
