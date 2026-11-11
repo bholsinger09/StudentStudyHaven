@@ -65,8 +65,31 @@ public actor CloudKitManager {
     /// Save a record to private database
     public func save(record: CKRecord) async throws -> CKRecord {
         do {
-            return try await privateDatabase.save(record)
+            print("💾 CloudKitManager.save() - Saving record: \(record.recordID.recordName)")
+            let savedRecord = try await privateDatabase.save(record)
+            print("✅ CloudKitManager.save() - Successfully saved: \(record.recordID.recordName)")
+            return savedRecord
         } catch {
+            let nsError = error as NSError
+            print("❌ CloudKitManager.save() - ERROR: \(error)")
+            print("   Domain: \(nsError.domain)")
+            print("   Code: \(nsError.code)")
+            print("   Description: \(error.localizedDescription)")
+            
+            // Log specific error codes
+            if nsError.domain == "CKErrorDomain" {
+                switch nsError.code {
+                case 1:
+                    print("   ERROR CODE 1: User is not authenticated. Check iCloud sign-in!")
+                case 9:
+                    print("   ERROR CODE 9: Authentication required")
+                case 25:
+                    print("   ERROR CODE 25: Request rate limited")
+                default:
+                    print("   ERROR CODE: \(nsError.code) (\(nsError.code))")
+                }
+            }
+            
             throw CloudKitError.networkError(error)
         }
     }

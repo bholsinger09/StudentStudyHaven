@@ -50,6 +50,11 @@ public final class CreateStudyGroupViewModel: ObservableObject {
         do {
             let maxMembersInt = maxMembers.isEmpty ? nil : Int(maxMembers)
             
+            print("🚀 CreateStudyGroupViewModel.createGroup() - Starting group creation")
+            print("   Name: \(name)")
+            print("   ClassId: \(selectedClassId)")
+            print("   CollegeId: \(collegeId)")
+            
             let group = try await createStudyGroupUseCase.execute(
                 name: name,
                 classId: selectedClassId,
@@ -60,7 +65,7 @@ public final class CreateStudyGroupViewModel: ObservableObject {
                 isPublic: isPublic
             )
             
-            print("✅ CreateStudyGroupViewModel: Group created - \(group.name)")
+            print("✅ CreateStudyGroupViewModel: Group created - \(group.name) (ID: \(group.id))")
             
             // Wait a brief moment for CloudKit to sync
             try await Task.sleep(for: .milliseconds(500))
@@ -68,8 +73,8 @@ public final class CreateStudyGroupViewModel: ObservableObject {
             
             // Refresh the groups list so observers get the new group
             do {
-                _ = try await studyGroupRepository.getStudyGroups(for: userId)
-                print("✅ CreateStudyGroupViewModel: Groups refreshed from repository")
+                let refreshedGroups = try await studyGroupRepository.getStudyGroups(for: userId)
+                print("✅ CreateStudyGroupViewModel: Groups refreshed from repository (\(refreshedGroups.count) groups)")
             } catch {
                 print("⚠️ CreateStudyGroupViewModel: Failed to refresh groups - \(error)")
                 // Continue anyway - don't fail
@@ -85,18 +90,26 @@ public final class CreateStudyGroupViewModel: ObservableObject {
             isLoading = false
             return true
         } catch let error as AppError {
+            print("❌ CreateStudyGroupViewModel: AppError - \(error.localizedDescription)")
             errorMessage = error.localizedDescription
             isLoading = false
             return false
         } catch let error as NSError {
+            print("❌ CreateStudyGroupViewModel: NSError - Domain: \(error.domain), Code: \(error.code)")
+            print("   Description: \(error.localizedDescription)")
+            
             // Provide specific error messages for CloudKit errors
             if error.domain == "CKErrorDomain" {
                 if error.code == 1 { // CKError.notAuthenticated
-                    errorMessage = "Please sign in to iCloud in Settings"
+                    errorMessage = "❌ Not signed into iCloud. Please sign in in Settings."
+                    print("   CRITICAL: User is not signed into iCloud!")
+                } else if error.code == 9 {
+                    errorMessage = "❌ iCloud authentication required. Check Settings."
+                    print("   CRITICAL: iCloud authentication required!")
                 } else if error.code == 25 { // CKError.requestRateLimited
                     errorMessage = "Too many requests. Please try again later"
                 } else {
-                    errorMessage = "CloudKit error: \(error.localizedDescription)"
+                    errorMessage = "CloudKit error (\(error.code)): \(error.localizedDescription)"
                 }
             } else {
                 errorMessage = error.localizedDescription
@@ -104,6 +117,7 @@ public final class CreateStudyGroupViewModel: ObservableObject {
             isLoading = false
             return false
         } catch {
+            print("❌ CreateStudyGroupViewModel: Unknown error - \(error)")
             errorMessage = "Failed to create study group: \(error)"
             isLoading = false
             return false
