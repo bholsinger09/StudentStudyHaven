@@ -94,9 +94,7 @@ public struct SettingsView: View {
                                     icon: "stethoscope",
                                     color: .red
                                 ) {
-                                    Task {
-                                        await CloudKitDiagnostics.shared.runDiagnostics()
-                                    }
+                                    CloudKitDiagnostics.shared.runDiagnostics()
                                 }
 
                                 Divider().background(Color.white.opacity(0.1))
