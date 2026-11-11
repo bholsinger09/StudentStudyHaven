@@ -4,6 +4,7 @@ import Foundation
 /// CloudKitManager handles all iCloud/CloudKit operations
 /// This is the iOS replacement for Firebase services
 public actor CloudKitManager {
+    private nonisolated let logManager = LogManager.shared
     public static let shared = CloudKitManager()
 
     private let container: CKContainer
@@ -91,68 +92,57 @@ public actor CloudKitManager {
     /// Save a record to private database
     public func save(record: CKRecord) async throws -> CKRecord {
         do {
-            print("💾 CloudKitManager.save() - Saving record: \(record.recordID.recordName)")
-            print("   Record Type: \(record.recordType)")
-            print("   Zone: \(record.recordID.zoneID)")
-            print("   Container ID: \(container.containerIdentifier ?? "UNKNOWN")")
-            print("   Database: Private")
-            print("   Database Object: \(privateDatabase)")
-            print("   Database Config: \(privateDatabase.databaseScope)")
-            print("   Fields:")
+            let logMsg = "💾 CloudKitManager.save() - Saving record: \(record.recordID.recordName)\n   Record Type: \(record.recordType)\n   Zone: \(record.recordID.zoneID)\n   Container ID: \(container.containerIdentifier ?? "UNKNOWN")\n   Database: Private\n   Database Object: \(privateDatabase)\n   Database Config: \(privateDatabase.databaseScope)"
+            logManager.log(logMsg, level: .info)
+            
+            var fieldsLog = "   Fields:"
             for key in record.allKeys() {
                 if let value = record[key] {
-                    print("      \(key): \(value)")
+                    fieldsLog += "\n      \(key): \(value)"
                 } else {
-                    print("      \(key): nil")
+                    fieldsLog += "\n      \(key): nil"
                 }
             }
+            logManager.log(fieldsLog, level: .info)
             
-            print("💾 About to call privateDatabase.save()...")
-            print("   Timestamp: \(Date().ISO8601Format())")
+            logManager.log("💾 About to call privateDatabase.save()... Timestamp: \(Date().ISO8601Format())", level: .info)
             
             let savedRecord = try await privateDatabase.save(record)
             
-            print("✅ CloudKitManager.save() - Save returned successfully!")
-            print("   Returned Record ID: \(savedRecord.recordID.recordName)")
-            print("   Returned Record Type: \(savedRecord.recordType)")
-            print("   Returned Zone: \(savedRecord.recordID.zoneID)")
-            print("   Timestamp: \(Date().ISO8601Format())")
+            let successMsg = "✅ CloudKitManager.save() - Save returned successfully!\n   Returned Record ID: \(savedRecord.recordID.recordName)\n   Returned Record Type: \(savedRecord.recordType)\n   Returned Zone: \(savedRecord.recordID.zoneID)\n   Timestamp: \(Date().ISO8601Format())"
+            logManager.log(successMsg, level: .info)
             
             return savedRecord
         } catch {
             let nsError = error as NSError
-            print("❌ CloudKitManager.save() - EXCEPTION CAUGHT")
-            print("   Error: \(error)")
-            print("   Domain: \(nsError.domain)")
-            print("   Code: \(nsError.code)")
-            print("   Description: \(error.localizedDescription)")
-            print("   UserInfo Keys: \(nsError.userInfo.keys.joined(separator: ", "))")
+            var errorMsg = "❌ CloudKitManager.save() - EXCEPTION CAUGHT\n   Error: \(error)\n   Domain: \(nsError.domain)\n   Code: \(nsError.code)\n   Description: \(error.localizedDescription)\n   UserInfo Keys: \(nsError.userInfo.keys.joined(separator: ", "))"
             
             // Log all userinfo details
             for (key, value) in nsError.userInfo {
-                print("   UserInfo[\(key)]: \(value)")
+                errorMsg += "\n   UserInfo[\(key)]: \(value)"
             }
             
             // Log specific error codes
             if nsError.domain == "CKErrorDomain" {
                 switch nsError.code {
                 case 1:
-                    print("   🔴 ERROR CODE 1: User is not authenticated. Check iCloud sign-in!")
+                    errorMsg += "\n   🔴 ERROR CODE 1: User is not authenticated. Check iCloud sign-in!"
                 case 9:
-                    print("   🔴 ERROR CODE 9: Authentication required")
+                    errorMsg += "\n   🔴 ERROR CODE 9: Authentication required"
                 case 11:
-                    print("   🔴 ERROR CODE 11: User deleted, iCloud unavailable")
+                    errorMsg += "\n   🔴 ERROR CODE 11: User deleted, iCloud unavailable"
                 case 20:
-                    print("   🟠 ERROR CODE 20: Operation cancelled")
+                    errorMsg += "\n   🟠 ERROR CODE 20: Operation cancelled"
                 case 25:
-                    print("   🔴 ERROR CODE 25: Request rate limited")
+                    errorMsg += "\n   🔴 ERROR CODE 25: Request rate limited"
                 case 30:
-                    print("   🔴 ERROR CODE 30: Constraint violation")
+                    errorMsg += "\n   🔴 ERROR CODE 30: Constraint violation"
                 default:
-                    print("   🔴 ERROR CODE: \(nsError.code)")
+                    errorMsg += "\n   🔴 ERROR CODE: \(nsError.code)"
                 }
             }
             
+            logManager.log(errorMsg, level: .error)
             throw CloudKitError.networkError(error)
         }
     }
