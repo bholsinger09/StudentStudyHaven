@@ -52,19 +52,6 @@ public actor CloudKitManager {
             print("   User Record ID: \(recordID.recordName)")
             print("   Zone ID: \(recordID.zoneID)")
             print("   Container: \(container.containerIdentifier ?? "unknown")")
-            
-            // Verify database access
-            let testRecord = CKRecord(recordType: "Test")
-            print("🔍 CloudKitManager: Testing database access...")
-            
-            do {
-                let userRecord = try await container.fetchUserRecord()
-                print("✅ CloudKitManager: User record accessible")
-                print("   User ID: \(userRecord.recordID.recordName)")
-            } catch {
-                print("⚠️ CloudKitManager: Could not fetch user record: \(error)")
-            }
-            
             print("✅ CloudKit initialized successfully")
         } catch {
             self.isSignedIn = false
@@ -110,8 +97,11 @@ public actor CloudKitManager {
             print("   Database: Private")
             print("   Fields:")
             for key in record.allKeys() {
-                let value = record[key]
-                print("      \(key): \(value ?? "nil")")
+                if let value = record[key] {
+                    print("      \(key): \(value)")
+                } else {
+                    print("      \(key): nil")
+                }
             }
             
             print("💾 Attempting to save to CloudKit...")
