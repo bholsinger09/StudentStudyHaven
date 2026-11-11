@@ -122,6 +122,23 @@ public class CloudKitStudyGroupRepositoryImpl: StudyGroupRepositoryProtocol {
         print("   Record Type: \(record.recordType)")
         print("   Record ID: \(record.recordID.recordName)")
         
+        // Build field dictionary for logging
+        var fields: [String: String] = [:]
+        for key in record.allKeys() {
+            if let value = record[key] {
+                fields[key] = "\(value)"
+            } else {
+                fields[key] = "nil"
+            }
+        }
+        
+        // Log the CKRecord creation with all fields
+        await LogManager.shared.logCKRecordCreated(
+            recordType: record.recordType,
+            recordId: record.recordID.recordName,
+            fields: fields
+        )
+        
         if let memberIds = record["memberIds"] {
             print("   ✅ Record has memberIds: \(memberIds)")
         } else {
@@ -135,13 +152,25 @@ public class CloudKitStudyGroupRepositoryImpl: StudyGroupRepositoryProtocol {
         }
         
         print("💾 About to call cloudKitManager.save()...")
+        await LogManager.shared.logCloudKitSaveAttempt(recordId: record.recordID.recordName)
+        
         do {
             let savedRecord = try await cloudKitManager.save(record: record)
             print("✅ CloudKitStudyGroupRepositoryImpl: Successfully saved to CloudKit!")
             print("   Saved Record ID: \(savedRecord.recordID.recordName)")
+            
+            await LogManager.shared.logCloudKitSaveSuccess(recordId: savedRecord.recordID.recordName)
         } catch {
             print("❌ CloudKitStudyGroupRepositoryImpl.createStudyGroup() - Save failed!")
             print("   Error: \(error)")
+            
+            let nsError = error as NSError
+            await LogManager.shared.logCloudKitSaveError(
+                recordId: record.recordID.recordName,
+                error: error.localizedDescription,
+                errorCode: nsError.domain == "CKErrorDomain" ? nsError.code : nil,
+                domain: nsError.domain
+            )
             throw error
         }
         

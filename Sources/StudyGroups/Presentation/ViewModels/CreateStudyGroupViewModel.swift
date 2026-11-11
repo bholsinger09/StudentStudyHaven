@@ -1,6 +1,7 @@
 import Combine
 import Core
 import Foundation
+import iCloudIntegration
 
 /// ViewModel for creating a new Study Group
 @MainActor
@@ -50,10 +51,12 @@ public final class CreateStudyGroupViewModel: ObservableObject {
         do {
             let maxMembersInt = maxMembers.isEmpty ? nil : Int(maxMembers)
             
-            print("🚀 CreateStudyGroupViewModel.createGroup() - Starting group creation")
-            print("   Name: \(name)")
-            print("   ClassId: \(selectedClassId)")
-            print("   CollegeId: \(collegeId)")
+            // Log to file system for TestFlight debugging
+            await LogManager.shared.logGroupCreationStart(
+                name: name,
+                classId: selectedClassId,
+                userId: userId
+            )
             
             let group = try await createStudyGroupUseCase.execute(
                 name: name,
@@ -65,6 +68,12 @@ public final class CreateStudyGroupViewModel: ObservableObject {
                 isPublic: isPublic
             )
             
+            await LogManager.shared.logStudyGroupModel(
+                group.name,
+                id: group.id,
+                memberIds: group.memberIds
+            )
+            
             print("✅ CreateStudyGroupViewModel: Group created - \(group.name) (ID: \(group.id))")
             
             // Wait a brief moment for CloudKit to sync
@@ -73,10 +82,13 @@ public final class CreateStudyGroupViewModel: ObservableObject {
             
             // Refresh the groups list so observers get the new group
             do {
+                await LogManager.shared.logRefreshStart(userId: userId)
                 let refreshedGroups = try await studyGroupRepository.getStudyGroups(for: userId)
                 print("✅ CreateStudyGroupViewModel: Groups refreshed from repository (\(refreshedGroups.count) groups)")
+                await LogManager.shared.logRefreshSuccess(count: refreshedGroups.count)
             } catch {
                 print("⚠️ CreateStudyGroupViewModel: Failed to refresh groups - \(error)")
+                await LogManager.shared.logRefreshError(error.localizedDescription)
                 // Continue anyway - don't fail
             }
             
@@ -86,17 +98,21 @@ public final class CreateStudyGroupViewModel: ObservableObject {
                 print("✅ CreateStudyGroupViewModel: Refresh callback executed")
             }
             
+            await LogManager.shared.logGroupCreationComplete(groupId: group.id)
+            
             onGroupCreated?(group)
             isLoading = false
             return true
         } catch let error as AppError {
             print("❌ CreateStudyGroupViewModel: AppError - \(error.localizedDescription)")
+            await LogManager.shared.logGroupCreationFailed(error.localizedDescription)
             errorMessage = error.localizedDescription
             isLoading = false
             return false
         } catch let error as NSError {
             print("❌ CreateStudyGroupViewModel: NSError - Domain: \(error.domain), Code: \(error.code)")
             print("   Description: \(error.localizedDescription)")
+            await LogManager.shared.logGroupCreationFailed("NSError - Domain: \(error.domain), Code: \(error.code), \(error.localizedDescription)")
             
             // Provide specific error messages for CloudKit errors
             if error.domain == "CKErrorDomain" {

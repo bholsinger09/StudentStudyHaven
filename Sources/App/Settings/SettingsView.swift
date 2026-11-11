@@ -1,5 +1,6 @@
 import Core
 import SwiftUI
+import StudyGroups
 
 /// Settings view
 public struct SettingsView: View {
@@ -11,6 +12,7 @@ public struct SettingsView: View {
     @State private var showingLogoutConfirmation = false
     @State private var showingDeleteAccountConfirmation = false
     @State private var showingAbout = false
+    @State private var showingDebugLogs = false
     @Environment(\.dismiss) private var dismiss
 
     public init() {}
@@ -76,6 +78,16 @@ public struct SettingsView: View {
                         // Data Management Section
                         settingsSection(title: "Data", icon: "internaldrive.fill") {
                             VStack(spacing: 0) {
+                                SettingsActionRow(
+                                    title: "Debug Logs",
+                                    icon: "doc.text.fill",
+                                    color: .purple
+                                ) {
+                                    showingDebugLogs = true
+                                }
+
+                                Divider().background(Color.white.opacity(0.1))
+
                                 SettingsActionRow(
                                     title: "Export Data",
                                     icon: "square.and.arrow.up",
@@ -154,6 +166,9 @@ public struct SettingsView: View {
                     }
                     .foregroundColor(Color(red: 0.73, green: 0.33, blue: 0.83))
                 }
+            }
+            .sheet(isPresented: $showingDebugLogs) {
+                DebugLogsView()
             }
             .confirmationDialog(
                 "Delete Account",
