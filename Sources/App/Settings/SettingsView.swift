@@ -1,4 +1,5 @@
 import Core
+import iCloudIntegration
 import SwiftUI
 import StudyGroups
 
@@ -84,6 +85,18 @@ public struct SettingsView: View {
                                     color: .purple
                                 ) {
                                     showingDebugLogs = true
+                                }
+
+                                Divider().background(Color.white.opacity(0.1))
+
+                                SettingsActionRow(
+                                    title: "CloudKit Diagnostics",
+                                    icon: "stethoscope",
+                                    color: .red
+                                ) {
+                                    Task {
+                                        await CloudKitDiagnostics.shared.runDiagnostics()
+                                    }
                                 }
 
                                 Divider().background(Color.white.opacity(0.1))
