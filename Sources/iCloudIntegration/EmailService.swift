@@ -4,9 +4,9 @@ import Foundation
 public class EmailService {
     public static let shared = EmailService()
     
-    // TODO: Add your SendGrid API key here
+    // SendGrid API key for sending error alerts
     // Get it from: https://sendgrid.com/ → Settings → API Keys
-    private let sendGridApiKey = "YOUR_SENDGRID_API_KEY_HERE"
+    private let sendGridApiKey = ProcessInfo.processInfo.environment["SENDGRID_API_KEY"] ?? ""
     private let sendGridBaseURL = "https://api.sendgrid.com/v3/mail/send"
     private let fromEmail = "alerts@studentstudyhaven.app"
     private let toEmail = "bholsinger@hotmail.com"
@@ -19,7 +19,7 @@ public class EmailService {
         errorMessage: String,
         timestamp: Date = Date()
     ) async throws {
-        guard sendGridApiKey != "YOUR_SENDGRID_API_KEY_HERE" else {
+        guard !sendGridApiKey.isEmpty else {
             print("⚠️ EmailService: SendGrid API key not configured. Skipping email.")
             LogManager.shared.log("⚠️ EmailService: SendGrid API key not configured", level: "WARN")
             return
