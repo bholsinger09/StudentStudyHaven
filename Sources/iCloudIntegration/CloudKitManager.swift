@@ -36,7 +36,14 @@ public actor CloudKitManager {
     }
     
     private init() {
-        self.container = CKContainer.default()
+        // Get the container with explicit identifier
+        self.container = CKContainer(identifier: "iCloud.com.bholsinger.studentstudyhaven")
+        
+        #if DEBUG
+        // Force Development environment for Debug builds to auto-create schema
+        self.container.environment = .development
+        #endif
+        
         self.privateDatabase = container.privateCloudDatabase
     }
     
