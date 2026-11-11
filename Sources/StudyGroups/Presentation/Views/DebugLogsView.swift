@@ -1,6 +1,7 @@
 import SwiftUI
 import iCloudIntegration
 
+#if os(iOS)
 /// Debug screen to view and export logs
 public struct DebugLogsView: View {
     @State private var logContents: String = "Loading logs..."
@@ -48,11 +49,13 @@ public struct DebugLogsView: View {
             .onAppear {
                 refreshLogs()
             }
+            #if os(iOS)
             .sheet(isPresented: $showShareSheet) {
                 if let url = logFileURL {
                     ShareSheet(urls: [url])
                 }
             }
+            #endif
         }
     }
     
@@ -82,6 +85,7 @@ public struct DebugLogsView: View {
 }
 
 /// Share sheet for exporting logs
+#if os(iOS)
 struct ShareSheet: UIViewControllerRepresentable {
     let urls: [URL]
     
@@ -91,7 +95,9 @@ struct ShareSheet: UIViewControllerRepresentable {
     
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
+#endif
 
 #Preview {
     DebugLogsView()
 }
+#endif

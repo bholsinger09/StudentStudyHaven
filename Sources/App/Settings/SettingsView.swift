@@ -80,6 +80,7 @@ public struct SettingsView: View {
                         // Data Management Section
                         settingsSection(title: "Data", icon: "internaldrive.fill") {
                             VStack(spacing: 0) {
+                                #if os(iOS)
                                 SettingsActionRow(
                                     title: "Debug Logs",
                                     icon: "doc.text.fill",
@@ -108,6 +109,7 @@ public struct SettingsView: View {
                                 }
 
                                 Divider().background(Color.white.opacity(0.1))
+                                #endif
 
                                 SettingsActionRow(
                                     title: "Export Data",
@@ -188,9 +190,11 @@ public struct SettingsView: View {
                     .foregroundColor(Color(red: 0.73, green: 0.33, blue: 0.83))
                 }
             }
+            #if os(iOS)
             .sheet(isPresented: $showingDebugLogs) {
                 DebugLogsView()
             }
+            #endif
             .confirmationDialog(
                 "Delete Account",
                 isPresented: $showingDeleteAccountConfirmation,

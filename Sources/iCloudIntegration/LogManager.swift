@@ -1,5 +1,7 @@
 import Foundation
+#if os(iOS)
 import UIKit
+#endif
 
 /// FileManager-based logging system for tracking app execution flow
 /// Logs are written to app's Documents folder for later inspection
@@ -38,8 +40,15 @@ public class LogManager {
             logFile = try FileHandle(forWritingTo: logFileURL)
             logFile?.seekToEndOfFile()
             
+            #if os(iOS)
             let deviceName = UIDevice.current.name
             let osVersion = UIDevice.current.systemVersion
+            #else
+            let deviceName = "Mac"
+            let osV = ProcessInfo.processInfo.operatingSystemVersion
+            let osVersion = "\(osV.majorVersion).\(osV.minorVersion).\(osV.patchVersion)"
+            #endif
+            
             let appVersion = Bundle.main.appVersion
             let appBuild = Bundle.main.appBuild
             
