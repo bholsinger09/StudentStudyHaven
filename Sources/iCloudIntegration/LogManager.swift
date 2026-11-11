@@ -1,14 +1,16 @@
 import Foundation
+import UIKit
 
 /// FileManager-based logging system for tracking app execution flow
 /// Logs are written to app's Documents folder for later inspection
-public actor LogManager {
+public class LogManager {
     public static let shared = LogManager()
     
     private var logFile: FileHandle?
     private var logFileURL: URL?
     private let dateFormatter = ISO8601DateFormatter()
     private let fileManager = FileManager.default
+    private let queue = DispatchQueue(label: "com.studentstudyhaven.logging", attributes: .concurrent)
     
     private init() {
         setupLogFile()
@@ -36,14 +38,19 @@ public actor LogManager {
             logFile = try FileHandle(forWritingTo: logFileURL)
             logFile?.seekToEndOfFile()
             
+            let deviceName = UIDevice.current.name
+            let osVersion = UIDevice.current.systemVersion
+            let appVersion = Bundle.main.appVersion
+            let appBuild = Bundle.main.appBuild
+            
             let header = """
             ================================================================================
             StudentStudyHaven Debug Log
             Session Started: \(Date().ISO8601Format())
-            Device: \(UIDevice.current.name)
-            OS: \(UIDevice.current.systemVersion)
-            App Version: \(Bundle.main.appVersion)
-            Build: \(Bundle.main.appBuild)
+            Device: \(deviceName)
+            OS: \(osVersion)
+            App Version: \(appVersion)
+            Build: \(appBuild)
             ================================================================================
             
             """

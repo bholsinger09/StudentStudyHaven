@@ -58,14 +58,14 @@ public struct DebugLogsView: View {
     
     private func refreshLogs() {
         Task {
-            logContents = await LogManager.shared.getLogContents() ?? "No logs available"
-            logFileURL = await LogManager.shared.getLogFileURL()
+            logContents = LogManager.shared.getLogContents() ?? "No logs available"
+            logFileURL = LogManager.shared.getLogFileURL()
         }
     }
     
     private func exportLogs() {
         Task {
-            logFileURL = await LogManager.shared.exportLogs()
+            logFileURL = LogManager.shared.exportLogs()
             if logFileURL != nil {
                 showShareSheet = true
             }
@@ -74,7 +74,7 @@ public struct DebugLogsView: View {
     
     private func copyToClipboard() {
         Task {
-            if let contents = await LogManager.shared.getLogContents() {
+            if let contents = LogManager.shared.getLogContents() {
                 UIPasteboard.general.string = contents
             }
         }
