@@ -122,27 +122,44 @@ public actor CloudKitManager {
                 errorMsg += "\n   UserInfo[\(key)]: \(value)"
             }
             
-            // Log specific error codes
+            var errorType = "Unknown CloudKit Error"
+            // Log specific error codes and send alerts
             if nsError.domain == "CKErrorDomain" {
                 switch nsError.code {
                 case 1:
                     errorMsg += "\n   🔴 ERROR CODE 1: User is not authenticated. Check iCloud sign-in!"
+                    errorType = "Authentication Required"
                 case 9:
                     errorMsg += "\n   🔴 ERROR CODE 9: Authentication required"
+                    errorType = "Authentication Error"
                 case 11:
                     errorMsg += "\n   🔴 ERROR CODE 11: User deleted, iCloud unavailable"
+                    errorType = "iCloud Unavailable"
                 case 20:
                     errorMsg += "\n   🟠 ERROR CODE 20: Operation cancelled"
+                    errorType = "Operation Cancelled"
                 case 25:
                     errorMsg += "\n   🔴 ERROR CODE 25: Request rate limited"
+                    errorType = "Rate Limited"
                 case 30:
                     errorMsg += "\n   🔴 ERROR CODE 30: Constraint violation"
+                    errorType = "Constraint Violation"
                 default:
                     errorMsg += "\n   🔴 ERROR CODE: \(nsError.code)"
+                    errorType = "CloudKit Error \(nsError.code)"
                 }
             }
             
             logManager.log(errorMsg, level: "ERROR")
+            
+            // Record error for monitoring (this will send email if throttle interval has passed)
+            Task {
+                await ErrorMonitor.shared.recordError(
+                    type: errorType,
+                    message: error.localizedDescription
+                )
+            }
+            
             throw CloudKitError.networkError(error)
         }
     }
@@ -193,6 +210,16 @@ public actor CloudKitManager {
                     } else {
                         let errMsg = "❌ CloudKitManager.query() ERROR\n   Error: \(error)\n   Domain: \(nsError.domain)\n   Code: \(nsError.code)\n   Description: \(error.localizedDescription)"
                         logMgr.log(errMsg, level: "ERROR")
+                        
+                        // Record error for monitoring (this will send email if throttle interval has passed)
+                        Task {
+                            let errorType = nsError.domain == "CKErrorDomain" ? "Query Error (Code \(nsError.code))" : "Network Error"
+                            await ErrorMonitor.shared.recordError(
+                                type: errorType,
+                                message: "Failed to query \(recordType): \(error.localizedDescription)"
+                            )
+                        }
+                        
                         continuation.resume(throwing: CloudKitError.networkError(error))
                     }
                 }
