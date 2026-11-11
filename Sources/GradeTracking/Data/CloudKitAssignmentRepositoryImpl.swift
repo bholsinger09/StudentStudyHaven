@@ -181,8 +181,6 @@ public class CloudKitAssignmentRepositoryImpl: AssignmentRepositoryProtocol {
     
     /// Observe changes to assignments in a class
     public func observeAssignmentChanges(for classId: String) -> AnyPublisher<DataChange<Assignment>, Never> {
-        let subject = PassthroughSubject<DataChange<Assignment>, Never>()
-        
         // Create an update subject for this class
         let updateSubject = PassthroughSubject<Assignment, Never>()
         updateSubjects[classId] = updateSubject

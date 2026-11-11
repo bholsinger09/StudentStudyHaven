@@ -18,11 +18,8 @@ public struct RootView: View {
     }
 
     public var body: some View {
-        print("📱 RootView.body - Rendering, authenticated: \(appState.isAuthenticated)")
-        
-        return Group {
+        Group {
             if appState.isAuthenticated {
-                print("✅ RootView - User authenticated, showing MainTabView")
                 MainTabView()
                     .sheet(isPresented: $showOnboarding) {
                         OnboardingView()
@@ -33,10 +30,11 @@ public struct RootView: View {
                         }
                     }
             } else {
-                print("⚠️ RootView - User not authenticated, showing AuthenticationCoordinator")
                 AuthenticationCoordinator()
             }
         }
+    }
+}
 
 /// Authentication coordinator with landing page
 struct AuthenticationCoordinator: View {

@@ -214,11 +214,11 @@ public class LogManager {
 // MARK: - Bundle Extensions
 
 extension Bundle {
-    var appVersion: String {
+    public var appVersion: String {
         infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
     }
     
-    var appBuild: String {
+    public var appBuild: String {
         infoDictionary?["CFBundleVersion"] as? String ?? "Unknown"
     }
 }

@@ -19,24 +19,21 @@ struct iOSApp: App {
     
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
     
+    private let log = OSLog(subsystem: "com.bholsinger.studentstudyhaven", category: "startup")
+    
     init() {
-        let log = OSLog(subsystem: "com.bholsinger.studentstudyhaven", category: "startup")
-        os_log("🚀 [4/7] iOSApp.init() - Creating app state", log: log, type: .info)
+        os_log("🚀 [4/7] iOSApp.init() - Creating app state", log: self.log, type: .info)
     }
 
     var body: some Scene {
-        let log = OSLog(subsystem: "com.bholsinger.studentstudyhaven", category: "startup")
         os_log("🚀 [5/7] iOSApp.body - Building scene", log: log, type: .info)
+        os_log("🚀 [6/7] WindowGroup - Creating RootView", log: log, type: .info)
         
         return WindowGroup {
-            let log = OSLog(subsystem: "com.bholsinger.studentstudyhaven", category: "startup")
-            os_log("🚀 [6/7] WindowGroup - Creating RootView", log: log, type: .info)
-            
             RootView()
                 .environmentObject(appState)
                 .onAppear {
-                    let log = OSLog(subsystem: "com.bholsinger.studentstudyhaven", category: "startup")
-                    os_log("🚀 [7/7] RootView appeared - App fully loaded", log: log, type: .info)
+                    os_log("🚀 [7/7] RootView appeared - App fully loaded", log: self.log, type: .info)
                 }
         }
     }

@@ -85,7 +85,7 @@ public actor ErrorMonitor {
         // Send email asynchronously
         Task {
             let errorSummary = summarizeErrors(recentErrors)
-            await sendAlert(
+            sendAlert(
                 errorType: errorSummary.type,
                 errorMessage: errorSummary.message,
                 userId: userId
