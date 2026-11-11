@@ -26,14 +26,11 @@ struct iOSApp: App {
     }
 
     var body: some Scene {
-        os_log("🚀 [5/7] iOSApp.body - Building scene", log: log, type: .info)
-        os_log("🚀 [6/7] WindowGroup - Creating RootView", log: log, type: .info)
-        
-        return WindowGroup {
+        WindowGroup {
             RootView()
                 .environmentObject(appState)
                 .onAppear {
-                    os_log("🚀 [7/7] RootView appeared - App fully loaded", log: self.log, type: .info)
+                    os_log("🚀 [5/7] RootView appeared - App fully loaded", log: self.log, type: .info)
                 }
         }
     }

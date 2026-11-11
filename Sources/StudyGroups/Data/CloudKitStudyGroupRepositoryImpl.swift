@@ -115,7 +115,7 @@ public class CloudKitStudyGroupRepositoryImpl: StudyGroupRepositoryProtocol {
         print("   - memberIds: \(studyGroup.memberIds)")
         print("   - createdBy: \(studyGroup.createdBy)")
         print("   - description: \(studyGroup.description ?? "nil")")
-        print("   - maxMembers: \(studyGroup.maxMembers ?? nil)")
+        print("   - maxMembers: \(studyGroup.maxMembers.map(String.init) ?? "nil")")
         
         let record = studyGroup.toCKRecord()
         
@@ -369,8 +369,8 @@ extension StudyGroup {
     
     /// Create StudyGroup from CKRecord
     static func fromCKRecord(_ record: CKRecord) -> StudyGroup? {
-        guard let id = record.recordID.recordName as? String,
-              let name = record["name"] as? String,
+        let id = record.recordID.recordName
+        guard let name = record["name"] as? String,
               let classId = record["classId"] as? String,
               let collegeId = record["collegeId"] as? String,
               let createdBy = record["createdBy"] as? String,
