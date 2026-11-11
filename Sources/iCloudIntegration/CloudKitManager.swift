@@ -103,8 +103,15 @@ public actor CloudKitManager {
                     print("🌐 CloudKitManager.query() - Completed with \(results.count) results")
                     continuation.resume(returning: results)
                 } catch {
-                    print("❌ CloudKitManager.query() - Error: \(error)")
-                    continuation.resume(throwing: CloudKitError.networkError(error))
+                    let nsError = error as NSError
+                    // Ignore cancelled operations (code 20)
+                    if nsError.code == 20 {
+                        print("⚠️ CloudKitManager.query() - Operation cancelled (expected on view dismiss)")
+                        continuation.resume(returning: results) // Return partial results
+                    } else {
+                        print("❌ CloudKitManager.query() - Error: \(error)")
+                        continuation.resume(throwing: CloudKitError.networkError(error))
+                    }
                 }
             }
             

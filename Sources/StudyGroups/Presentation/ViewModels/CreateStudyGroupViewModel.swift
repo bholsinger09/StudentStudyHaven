@@ -62,15 +62,20 @@ public final class CreateStudyGroupViewModel: ObservableObject {
             
             print("✅ CreateStudyGroupViewModel: Group created - \(group.name)")
             
+            // Wait a brief moment for CloudKit to sync
+            try await Task.sleep(for: .milliseconds(500))
+            print("✅ CreateStudyGroupViewModel: Waited for CloudKit sync")
+            
             // Refresh the groups list so observers get the new group
             do {
                 _ = try await studyGroupRepository.getStudyGroups(for: userId)
                 print("✅ CreateStudyGroupViewModel: Groups refreshed from repository")
             } catch {
                 print("⚠️ CreateStudyGroupViewModel: Failed to refresh groups - \(error)")
+                // Continue anyway - don't fail
             }
             
-            // Trigger refresh in parent view model
+            // Trigger refresh in parent view model (this will load groups again)
             if let onRefreshNeeded = onRefreshNeeded {
                 await onRefreshNeeded()
                 print("✅ CreateStudyGroupViewModel: Refresh callback executed")
