@@ -36,20 +36,20 @@ public actor CloudKitManager {
     }
     
     private init() {
-        // Get the container with explicit identifier
-        self.container = CKContainer(identifier: "iCloud.com.bholsinger.studentstudyhaven")
-        
-        #if DEBUG
-        // Force Development environment for Debug builds to auto-create schema
-        self.container.environment = .development
-        #endif
-        
+        self.container = CKContainer.default()
         self.privateDatabase = container.privateCloudDatabase
     }
     
     /// Initialize CloudKit - Check sign-in status
     public func initialize() async throws {
         print("🔐 CloudKitManager.initialize() - Starting initialization")
+        print("   Container ID: \(container.containerIdentifier ?? "unknown")")
+        print("   Database Scope: \(privateDatabase.databaseScope)")
+        #if DEBUG
+        print("   BUILD MODE: DEBUG (should use Development environment)")
+        #else
+        print("   BUILD MODE: RELEASE (uses Production/Sandbox environment)")
+        #endif
         
         do {
             // Get user record ID to verify authentication
