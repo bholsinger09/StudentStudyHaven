@@ -68,20 +68,24 @@ public class AppState: ObservableObject {
     }
 
     public func login(user: User) {
+        print("🔐 AppState.login() - User logging in: \(user.id)")
         currentUser = user
         isAuthenticated = true
         // Notify ErrorMonitor that user is logged in
         Task {
+            print("🔐 AppState.login() - Notifying ErrorMonitor of login")
             await ErrorMonitor.shared.setUserLoggedIn(true)
         }
     }
 
     public func logout() async {
+        print("🔓 AppState.logout() - User logging out")
         try? await authRepository.logout()
         currentUser = nil
         isAuthenticated = false
         // Notify ErrorMonitor that user is logged out
         Task {
+            print("🔓 AppState.logout() - Notifying ErrorMonitor of logout")
             await ErrorMonitor.shared.setUserLoggedIn(false)
         }
     }

@@ -14,25 +14,29 @@ public struct RootView: View {
     @State private var showOnboarding = false
 
     public init() {
-        // Empty init for SwiftUI View
+        print("📱 RootView.init() - Initializing root view")
     }
 
     public var body: some View {
-        if appState.isAuthenticated {
-            MainTabView()
-                .sheet(isPresented: $showOnboarding) {
-                    OnboardingView()
-                }
-                .onAppear {
-                    if !hasCompletedOnboarding {
-                        showOnboarding = true
+        print("📱 RootView.body - Rendering, authenticated: \(appState.isAuthenticated)")
+        
+        return Group {
+            if appState.isAuthenticated {
+                print("✅ RootView - User authenticated, showing MainTabView")
+                MainTabView()
+                    .sheet(isPresented: $showOnboarding) {
+                        OnboardingView()
                     }
-                }
-        } else {
-            AuthenticationCoordinator()
+                    .onAppear {
+                        if !hasCompletedOnboarding {
+                            showOnboarding = true
+                        }
+                    }
+            } else {
+                print("⚠️ RootView - User not authenticated, showing AuthenticationCoordinator")
+                AuthenticationCoordinator()
+            }
         }
-    }
-}
 
 /// Authentication coordinator with landing page
 struct AuthenticationCoordinator: View {
