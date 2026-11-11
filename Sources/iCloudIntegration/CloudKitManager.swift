@@ -94,7 +94,10 @@ public actor CloudKitManager {
             print("💾 CloudKitManager.save() - Saving record: \(record.recordID.recordName)")
             print("   Record Type: \(record.recordType)")
             print("   Zone: \(record.recordID.zoneID)")
+            print("   Container ID: \(container.containerIdentifier ?? "UNKNOWN")")
             print("   Database: Private")
+            print("   Database Object: \(privateDatabase)")
+            print("   Database Config: \(privateDatabase.databaseScope)")
             print("   Fields:")
             for key in record.allKeys() {
                 if let value = record[key] {
@@ -104,18 +107,31 @@ public actor CloudKitManager {
                 }
             }
             
-            print("💾 Attempting to save to CloudKit...")
+            print("💾 About to call privateDatabase.save()...")
+            print("   Timestamp: \(Date().ISO8601Format())")
+            
             let savedRecord = try await privateDatabase.save(record)
-            print("✅ CloudKitManager.save() - Successfully saved: \(record.recordID.recordName)")
-            print("   Saved Record ID: \(savedRecord.recordID.recordName)")
+            
+            print("✅ CloudKitManager.save() - Save returned successfully!")
+            print("   Returned Record ID: \(savedRecord.recordID.recordName)")
+            print("   Returned Record Type: \(savedRecord.recordType)")
+            print("   Returned Zone: \(savedRecord.recordID.zoneID)")
+            print("   Timestamp: \(Date().ISO8601Format())")
+            
             return savedRecord
         } catch {
             let nsError = error as NSError
-            print("❌ CloudKitManager.save() - ERROR: \(error)")
+            print("❌ CloudKitManager.save() - EXCEPTION CAUGHT")
+            print("   Error: \(error)")
             print("   Domain: \(nsError.domain)")
             print("   Code: \(nsError.code)")
             print("   Description: \(error.localizedDescription)")
-            print("   UserInfo: \(nsError.userInfo)")
+            print("   UserInfo Keys: \(nsError.userInfo.keys.joined(separator: ", "))")
+            
+            // Log all userinfo details
+            for (key, value) in nsError.userInfo {
+                print("   UserInfo[\(key)]: \(value)")
+            }
             
             // Log specific error codes
             if nsError.domain == "CKErrorDomain" {
@@ -126,6 +142,8 @@ public actor CloudKitManager {
                     print("   🔴 ERROR CODE 9: Authentication required")
                 case 11:
                     print("   🔴 ERROR CODE 11: User deleted, iCloud unavailable")
+                case 20:
+                    print("   🟠 ERROR CODE 20: Operation cancelled")
                 case 25:
                     print("   🔴 ERROR CODE 25: Request rate limited")
                 case 30:
