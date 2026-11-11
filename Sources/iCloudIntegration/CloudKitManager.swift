@@ -158,7 +158,10 @@ public actor CloudKitManager {
     
     /// Query records from private database using CKQueryOperation
     public func query(recordType: String, predicate: NSPredicate = NSPredicate(value: true)) async throws -> [CKRecord] {
-        print("🌐 CloudKitManager.query() - recordType: \(recordType), predicate: \(predicate)")
+        let logMsg = "🌐 CloudKitManager.query() START\n   recordType: \(recordType)\n   predicate: \(predicate)\n   Database: \(privateDatabase)\n   Container: \(container.containerIdentifier ?? "UNKNOWN")"
+        logManager.log(logMsg, level: "INFO")
+        
+        let logMgr = logManager  // Capture for closure
         
         return try await withCheckedThrowingContinuation { continuation in
             let query = CKQuery(recordType: recordType, predicate: predicate)
@@ -168,7 +171,8 @@ public actor CloudKitManager {
             
             operation.recordMatchedBlock = { _, result in
                 if case .success(let record) = result {
-                    print("   📦 Query matched record: \(record.recordID.recordName)")
+                    let msg = "🌐 Query matched record: \(record.recordID.recordName)\n   Type: \(record.recordType)"
+                    logMgr.log(msg, level: "INFO")
                     results.append(record)
                 }
             }
@@ -176,21 +180,25 @@ public actor CloudKitManager {
             operation.queryResultBlock = { result in
                 do {
                     _ = try result.get()
-                    print("🌐 CloudKitManager.query() - Completed with \(results.count) results")
+                    let completeMsg = "🌐 CloudKitManager.query() COMPLETED\n   Total Results: \(results.count)\n   RecordType: \(recordType)"
+                    logMgr.log(completeMsg, level: "INFO")
                     continuation.resume(returning: results)
                 } catch {
                     let nsError = error as NSError
                     // Ignore cancelled operations (code 20)
                     if nsError.code == 20 {
-                        print("⚠️ CloudKitManager.query() - Operation cancelled (expected on view dismiss)")
+                        let msg = "⚠️ CloudKitManager.query() - Operation cancelled (expected on view dismiss)"
+                        logMgr.log(msg, level: "WARN")
                         continuation.resume(returning: results) // Return partial results
                     } else {
-                        print("❌ CloudKitManager.query() - Error: \(error)")
+                        let errMsg = "❌ CloudKitManager.query() ERROR\n   Error: \(error)\n   Domain: \(nsError.domain)\n   Code: \(nsError.code)\n   Description: \(error.localizedDescription)"
+                        logMgr.log(errMsg, level: "ERROR")
                         continuation.resume(throwing: CloudKitError.networkError(error))
                     }
                 }
             }
             
+            logMgr.log("🌐 Adding query operation to database: \(operation)", level: "INFO")
             privateDatabase.add(operation)
         }
     }

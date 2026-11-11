@@ -8,6 +8,7 @@ import iCloudIntegration
 /// Uses Apple's native CloudKit for study group data persistence
 public class CloudKitStudyGroupRepositoryImpl: StudyGroupRepositoryProtocol {
     private let cloudKitManager = CloudKitManager.shared
+    private let logManager = LogManager.shared
     private let recordType = CloudKitRecord.RecordType.studyGroup.rawValue
     
     // Cache for in-memory storage
@@ -32,29 +33,29 @@ public class CloudKitStudyGroupRepositoryImpl: StudyGroupRepositoryProtocol {
     
     /// Fetch all study groups for a user
     public func getStudyGroups(for userId: String) async throws -> [StudyGroup] {
-        print("🔍 CloudKitStudyGroupRepositoryImpl.getStudyGroups() - Starting query for userId: '\(userId)'")
+        logManager.log("🔍 QUERY START: getStudyGroups(userId: \(userId))", level: "INFO")
         
         let predicate = NSPredicate(format: "memberIds CONTAINS %@", userId)
-        print("🔍 CloudKitStudyGroupRepositoryImpl: Predicate format: memberIds CONTAINS %@")
+        logManager.log("🔍 QUERY PREDICATE: memberIds CONTAINS \(userId)", level: "INFO")
         
         let records = try await cloudKitManager.query(
             recordType: recordType,
             predicate: predicate
         )
         
-        print("🔍 CloudKitStudyGroupRepositoryImpl: Query returned \(records.count) records")
+        logManager.log("🔍 QUERY RESULT: CloudKitManager returned \(records.count) records", level: "INFO")
         
         let groups = records.compactMap { record in
             let group = StudyGroup.fromCKRecord(record)
             if let group = group {
-                print("   ✅ Record converted to StudyGroup: \(group.name) (members: \(group.memberIds.count))")
+                logManager.log("   ✅ Converted record to StudyGroup: \(group.name) (id: \(group.id), members: \(group.memberIds.count))", level: "INFO")
             } else {
-                print("   ❌ Failed to convert record to StudyGroup")
+                logManager.log("   ❌ Failed to convert record to StudyGroup", level: "ERROR")
             }
             return group
         }
         
-        print("🔍 CloudKitStudyGroupRepositoryImpl: Successfully parsed \(groups.count) groups")
+        logManager.log("🔍 QUERY COMPLETE: Successfully parsed \(groups.count) groups", level: "INFO")
         
         // Cache them
         groups.forEach { group in
