@@ -25,6 +25,8 @@ public class AppState: ObservableObject {
     public let groupMessageRepository: GroupMessageRepositoryProtocol
 
     public init() {
+        print("🎯 AppState.init() - Application initializing...")
+        
         // Initialize with Firebase repositories for Study Groups, mocks for others
         let container = DependencyContainer.shared
         self.authRepository = container.authRepository
@@ -36,15 +38,24 @@ public class AppState: ObservableObject {
         self.studyGroupRepository = container.studyGroupRepository
         self.studySessionRepository = container.studySessionRepository
         self.groupMessageRepository = container.groupMessageRepository
+        
+        print("🎯 AppState: All repositories initialized")
 
         Task {
             // Initialize CloudKit for iCloud integration
+            print("🎯 AppState: Starting CloudKit initialization task...")
             do {
+                print("🎯 AppState: Calling CloudKitManager.shared.initialize()...")
                 try await CloudKitManager.shared.initialize()
+                print("✅ AppState: CloudKit initialized successfully!")
             } catch {
-                print("⚠️  CloudKit initialization failed: \(error)")
+                print("❌ AppState: CloudKit initialization failed: \(error)")
+                let nsError = error as NSError
+                print("   Domain: \(nsError.domain)")
+                print("   Code: \(nsError.code)")
             }
             
+            print("🎯 AppState: Checking authentication status...")
             await checkAuthStatus()
         }
     }

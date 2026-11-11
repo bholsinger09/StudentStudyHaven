@@ -41,14 +41,53 @@ public actor CloudKitManager {
     
     /// Initialize CloudKit - Check sign-in status
     public func initialize() async throws {
+        print("🔐 CloudKitManager.initialize() - Starting initialization")
+        
         do {
+            // Get user record ID to verify authentication
             let recordID = try await container.userRecordID()
             self.isSignedIn = true
             
+            print("✅ CloudKitManager: Successfully authenticated to iCloud")
+            print("   User Record ID: \(recordID.recordName)")
+            print("   Zone ID: \(recordID.zoneID)")
+            print("   Container: \(container.containerIdentifier ?? "unknown")")
+            
+            // Verify database access
+            let testRecord = CKRecord(recordType: "Test")
+            print("🔍 CloudKitManager: Testing database access...")
+            
+            do {
+                let userRecord = try await container.fetchUserRecord()
+                print("✅ CloudKitManager: User record accessible")
+                print("   User ID: \(userRecord.recordID.recordName)")
+            } catch {
+                print("⚠️ CloudKitManager: Could not fetch user record: \(error)")
+            }
+            
             print("✅ CloudKit initialized successfully")
-            print("   User: \(recordID.recordName)")
         } catch {
             self.isSignedIn = false
+            let nsError = error as NSError
+            print("❌ CloudKitManager.initialize() - FAILED to authenticate")
+            print("   Error: \(error)")
+            print("   Domain: \(nsError.domain)")
+            print("   Code: \(nsError.code)")
+            print("   Description: \(error.localizedDescription)")
+            
+            if nsError.domain == "CKErrorDomain" {
+                switch nsError.code {
+                case 1:
+                    print("   🔴 ERROR CODE 1: User is NOT signed into iCloud!")
+                case 9:
+                    print("   🔴 ERROR CODE 9: Authentication required!")
+                case 11:
+                    print("   🔴 ERROR CODE 11: User deleted, iCloud unavailable!")
+                default:
+                    print("   🔴 ERROR CODE: \(nsError.code)")
+                }
+            }
+            
             throw CloudKitError.notSignedIn
         }
     }
@@ -66,8 +105,19 @@ public actor CloudKitManager {
     public func save(record: CKRecord) async throws -> CKRecord {
         do {
             print("💾 CloudKitManager.save() - Saving record: \(record.recordID.recordName)")
+            print("   Record Type: \(record.recordType)")
+            print("   Zone: \(record.recordID.zoneID)")
+            print("   Database: Private")
+            print("   Fields:")
+            for key in record.allKeys() {
+                let value = record[key]
+                print("      \(key): \(value ?? "nil")")
+            }
+            
+            print("💾 Attempting to save to CloudKit...")
             let savedRecord = try await privateDatabase.save(record)
             print("✅ CloudKitManager.save() - Successfully saved: \(record.recordID.recordName)")
+            print("   Saved Record ID: \(savedRecord.recordID.recordName)")
             return savedRecord
         } catch {
             let nsError = error as NSError
@@ -75,18 +125,23 @@ public actor CloudKitManager {
             print("   Domain: \(nsError.domain)")
             print("   Code: \(nsError.code)")
             print("   Description: \(error.localizedDescription)")
+            print("   UserInfo: \(nsError.userInfo)")
             
             // Log specific error codes
             if nsError.domain == "CKErrorDomain" {
                 switch nsError.code {
                 case 1:
-                    print("   ERROR CODE 1: User is not authenticated. Check iCloud sign-in!")
+                    print("   🔴 ERROR CODE 1: User is not authenticated. Check iCloud sign-in!")
                 case 9:
-                    print("   ERROR CODE 9: Authentication required")
+                    print("   🔴 ERROR CODE 9: Authentication required")
+                case 11:
+                    print("   🔴 ERROR CODE 11: User deleted, iCloud unavailable")
                 case 25:
-                    print("   ERROR CODE 25: Request rate limited")
+                    print("   🔴 ERROR CODE 25: Request rate limited")
+                case 30:
+                    print("   🔴 ERROR CODE 30: Constraint violation")
                 default:
-                    print("   ERROR CODE: \(nsError.code) (\(nsError.code))")
+                    print("   🔴 ERROR CODE: \(nsError.code)")
                 }
             }
             

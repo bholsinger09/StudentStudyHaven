@@ -17,8 +17,13 @@ public class CloudKitStudyGroupRepositoryImpl: StudyGroupRepositoryProtocol {
     private var groupsSubject = PassthroughSubject<[StudyGroup], Never>()
     
     public init() {
+        print("🔧 CloudKitStudyGroupRepositoryImpl.init() - Initializing repository")
+        print("   CloudKitManager: \(CloudKitManager.shared)")
+        print("   Record Type: \(recordType)")
+        
         // Subscribe to study group changes for real-time updates
         Task {
+            print("🔧 Subscribing to study group changes...")
             try? await cloudKitManager.subscribe(toRecordType: recordType)
         }
     }
@@ -108,18 +113,37 @@ public class CloudKitStudyGroupRepositoryImpl: StudyGroupRepositoryProtocol {
         print("   - ID: \(studyGroup.id)")
         print("   - memberIds: \(studyGroup.memberIds)")
         print("   - createdBy: \(studyGroup.createdBy)")
+        print("   - description: \(studyGroup.description ?? "nil")")
+        print("   - maxMembers: \(studyGroup.maxMembers ?? nil)")
         
         let record = studyGroup.toCKRecord()
         
         print("💾 CloudKitStudyGroupRepositoryImpl: Converting to CKRecord...")
+        print("   Record Type: \(record.recordType)")
+        print("   Record ID: \(record.recordID.recordName)")
+        
         if let memberIds = record["memberIds"] {
-            print("   - Record has memberIds: \(memberIds)")
+            print("   ✅ Record has memberIds: \(memberIds)")
         } else {
-            print("   - ❌ Record has NO memberIds!")
+            print("   ❌ Record has NO memberIds!")
         }
         
-        _ = try await cloudKitManager.save(record: record)
-        print("💾 CloudKitStudyGroupRepositoryImpl: Saved to CloudKit successfully")
+        if let description = record["description"] {
+            print("   ✅ Record has description: \(description)")
+        } else {
+            print("   ⚠️ Record has NO description")
+        }
+        
+        print("💾 About to call cloudKitManager.save()...")
+        do {
+            let savedRecord = try await cloudKitManager.save(record: record)
+            print("✅ CloudKitStudyGroupRepositoryImpl: Successfully saved to CloudKit!")
+            print("   Saved Record ID: \(savedRecord.recordID.recordName)")
+        } catch {
+            print("❌ CloudKitStudyGroupRepositoryImpl.createStudyGroup() - Save failed!")
+            print("   Error: \(error)")
+            throw error
+        }
         
         groupCache[studyGroup.id] = studyGroup
         
