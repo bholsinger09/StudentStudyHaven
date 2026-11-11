@@ -93,7 +93,7 @@ public actor CloudKitManager {
     public func save(record: CKRecord) async throws -> CKRecord {
         do {
             let logMsg = "💾 CloudKitManager.save() - Saving record: \(record.recordID.recordName)\n   Record Type: \(record.recordType)\n   Zone: \(record.recordID.zoneID)\n   Container ID: \(container.containerIdentifier ?? "UNKNOWN")\n   Database: Private\n   Database Object: \(privateDatabase)\n   Database Config: \(privateDatabase.databaseScope)"
-            logManager.log(logMsg, level: .info)
+            logManager.log(logMsg, level: "INFO")
             
             var fieldsLog = "   Fields:"
             for key in record.allKeys() {
@@ -103,14 +103,14 @@ public actor CloudKitManager {
                     fieldsLog += "\n      \(key): nil"
                 }
             }
-            logManager.log(fieldsLog, level: .info)
+            logManager.log(fieldsLog, level: "INFO")
             
-            logManager.log("💾 About to call privateDatabase.save()... Timestamp: \(Date().ISO8601Format())", level: .info)
+            logManager.log("💾 About to call privateDatabase.save()... Timestamp: \(Date().ISO8601Format())", level: "INFO")
             
             let savedRecord = try await privateDatabase.save(record)
             
             let successMsg = "✅ CloudKitManager.save() - Save returned successfully!\n   Returned Record ID: \(savedRecord.recordID.recordName)\n   Returned Record Type: \(savedRecord.recordType)\n   Returned Zone: \(savedRecord.recordID.zoneID)\n   Timestamp: \(Date().ISO8601Format())"
-            logManager.log(successMsg, level: .info)
+            logManager.log(successMsg, level: "INFO")
             
             return savedRecord
         } catch {
@@ -142,7 +142,7 @@ public actor CloudKitManager {
                 }
             }
             
-            logManager.log(errorMsg, level: .error)
+            logManager.log(errorMsg, level: "ERROR")
             throw CloudKitError.networkError(error)
         }
     }
