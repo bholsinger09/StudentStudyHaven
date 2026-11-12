@@ -11,8 +11,8 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "App",
-            targets: ["App"]),
+            name: "StudentStudyHavenCore",
+            targets: ["StudentStudyHavenCore"]),
         .library(
             name: "Core",
             targets: ["Core"]),
@@ -44,7 +44,7 @@ let package = Package(
     targets: [
         // MARK: - App Library Target
         .target(
-            name: "App",
+            name: "StudentStudyHavenCore",
             dependencies: [
                 "Core",
                 "iCloudIntegration",
@@ -55,7 +55,7 @@ let package = Package(
                 "StudyGroups",
                 "GradeTracking",
             ],
-            path: "Sources/App"),
+            path: "Sources/StudentStudyHavenCore"),
 
         // MARK: - Core Module
         .target(

@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		3660E77430574659006DEB60 /* App in Frameworks */ = {isa = PBXBuildFile; productRef = 3660E77330574659006DEB60 /* App */; };
+		3660E77430574659006DEB60 /* StudentStudyHavenCore in Frameworks */ = {isa = PBXBuildFile; productRef = 3660E77330574659006DEB60 /* StudentStudyHavenCore */; };
 		3660E7763057465E006DEB60 /* Authentication in Frameworks */ = {isa = PBXBuildFile; productRef = 3660E7753057465E006DEB60 /* Authentication */; };
 		3660E77830574663006DEB60 /* ClassManagement in Frameworks */ = {isa = PBXBuildFile; productRef = 3660E77730574663006DEB60 /* ClassManagement */; };
 		3660E77A30574669006DEB60 /* Core in Frameworks */ = {isa = PBXBuildFile; productRef = 3660E77930574669006DEB60 /* Core */; };
@@ -43,7 +43,7 @@
 				3660E78230598FCA006DEB60 /* GradeTracking in Frameworks */,
 				3660E78030574678006DEB60 /* StudyGroups in Frameworks */,
 				3660E77830574663006DEB60 /* ClassManagement in Frameworks */,
-				3660E77430574659006DEB60 /* App in Frameworks */,
+				3660E77430574659006DEB60 /* StudentStudyHavenCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -104,7 +104,7 @@
 			);
 			name = StudentStudyHaven;
 			packageProductDependencies = (
-				3660E77330574659006DEB60 /* App */,
+				3660E77330574659006DEB60 /* StudentStudyHavenCore */,
 				3660E7753057465E006DEB60 /* Authentication */,
 				3660E77730574663006DEB60 /* ClassManagement */,
 				3660E77930574669006DEB60 /* Core */,
@@ -267,10 +267,10 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		3660E77330574659006DEB60 /* App */ = {
+		3660E77330574659006DEB60 /* StudentStudyHavenCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 3660E7713057454C006DEB60 /* XCLocalSwiftPackageReference "../" */;
-			productName = App;
+			productName = StudentStudyHavenCore;
 		};
 		3660E7753057465E006DEB60 /* Authentication */ = {
 			isa = XCSwiftPackageProductDependency;

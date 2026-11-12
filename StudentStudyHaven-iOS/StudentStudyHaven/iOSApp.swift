@@ -1,5 +1,5 @@
 import SwiftUI
-import App
+import StudentStudyHavenCore
 import os.log
 
 class AppDelegate: NSObject, UIApplicationDelegate {
