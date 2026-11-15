@@ -10,6 +10,7 @@ public struct SettingsView: View {
     @AppStorage("studyReminders") private var studyReminders = true
     @AppStorage("classReminders") private var classReminders = true
     @AppStorage("themeMode") private var themeMode = "auto"
+    @AppStorage("debugModeEnabled") private var debugModeEnabled = false
     @State private var showingLogoutConfirmation = false
     @State private var showingDeleteAccountConfirmation = false
     @State private var showingAbout = false
@@ -77,63 +78,63 @@ public struct SettingsView: View {
                             .cornerRadius(12)
                         }
 
-                        // Data Management Section
-                        #if DEBUG
-                        settingsSection(title: "Data", icon: "internaldrive.fill") {
-                            VStack(spacing: 0) {
-                                #if os(iOS)
-                                SettingsActionRow(
-                                    title: "Debug Logs",
-                                    icon: "doc.text.fill",
-                                    color: .purple
-                                ) {
-                                    showingDebugLogs = true
-                                }
+                        // Data Management Section (Debug Only - Hidden by default)
+                        if debugModeEnabled {
+                            settingsSection(title: "Data", icon: "internaldrive.fill") {
+                                VStack(spacing: 0) {
+                                    #if os(iOS)
+                                    SettingsActionRow(
+                                        title: "Debug Logs",
+                                        icon: "doc.text.fill",
+                                        color: .purple
+                                    ) {
+                                        showingDebugLogs = true
+                                    }
 
-                                Divider().background(Color.white.opacity(0.1))
+                                    Divider().background(Color.white.opacity(0.1))
 
-                                SettingsActionRow(
-                                    title: isDiagnosticsRunning ? "Running Diagnostics..." : "CloudKit Diagnostics",
-                                    icon: "stethoscope",
-                                    color: .red
-                                ) {
-                                    if !isDiagnosticsRunning {
-                                        isDiagnosticsRunning = true
-                                        CloudKitDiagnostics.shared.runDiagnostics()
-                                        
-                                        // Wait 2 seconds for logs to be written, then open Debug Logs
-                                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                                            isDiagnosticsRunning = false
-                                            showingDebugLogs = true
+                                    SettingsActionRow(
+                                        title: isDiagnosticsRunning ? "Running Diagnostics..." : "CloudKit Diagnostics",
+                                        icon: "stethoscope",
+                                        color: .red
+                                    ) {
+                                        if !isDiagnosticsRunning {
+                                            isDiagnosticsRunning = true
+                                            CloudKitDiagnostics.shared.runDiagnostics()
+                                            
+                                            // Wait 2 seconds for logs to be written, then open Debug Logs
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                                                isDiagnosticsRunning = false
+                                                showingDebugLogs = true
+                                            }
                                         }
                                     }
+
+                                    Divider().background(Color.white.opacity(0.1))
+                                    #endif
+
+                                    SettingsActionRow(
+                                        title: "Export Data",
+                                        icon: "square.and.arrow.up",
+                                        color: .blue
+                                    ) {
+                                        // TODO: Implement export
+                                    }
+
+                                    Divider().background(Color.white.opacity(0.1))
+
+                                    SettingsActionRow(
+                                        title: "Clear Cache",
+                                        icon: "trash",
+                                        color: .orange
+                                    ) {
+                                        // TODO: Implement cache clearing
+                                    }
                                 }
-
-                                Divider().background(Color.white.opacity(0.1))
-                                #endif
-
-                                SettingsActionRow(
-                                    title: "Export Data",
-                                    icon: "square.and.arrow.up",
-                                    color: .blue
-                                ) {
-                                    // TODO: Implement export
-                                }
-
-                                Divider().background(Color.white.opacity(0.1))
-
-                                SettingsActionRow(
-                                    title: "Clear Cache",
-                                    icon: "trash",
-                                    color: .orange
-                                ) {
-                                    // TODO: Implement cache clearing
-                                }
+                                .background(Color.white.opacity(0.05))
+                                .cornerRadius(12)
                             }
-                            .background(Color.white.opacity(0.05))
-                            .cornerRadius(12)
                         }
-                        #endif
 
                         // About Section
                         settingsSection(title: "About", icon: "info.circle.fill") {
