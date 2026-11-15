@@ -46,7 +46,8 @@ public actor CloudKitManager {
         print("🔐 CloudKitManager.initialize() - Starting initialization")
         print("   Container ID: \(container.containerIdentifier ?? "unknown")")
         print("   Database Scope: \(privateDatabase.databaseScope)")
-        print("   BUILD MODE: DEBUG (should use Development environment)")
+        print("   BUILD MODE: DEBUG (uses Development CloudKit environment)")
+        print("   ℹ️  To test Production: Build Release archive and upload to TestFlight")
         #endif
         
         do {
