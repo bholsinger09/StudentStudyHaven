@@ -10,12 +10,16 @@ public struct SettingsView: View {
     @AppStorage("studyReminders") private var studyReminders = true
     @AppStorage("classReminders") private var classReminders = true
     @AppStorage("themeMode") private var themeMode = "auto"
+    #if DEBUG
     @AppStorage("debugModeEnabled") private var debugModeEnabled = false
+    #endif
     @State private var showingLogoutConfirmation = false
     @State private var showingDeleteAccountConfirmation = false
     @State private var showingAbout = false
+    #if DEBUG
     @State private var showingDebugLogs = false
     @State private var isDiagnosticsRunning = false
+    #endif
     @Environment(\.dismiss) private var dismiss
 
     public init() {}
@@ -78,7 +82,8 @@ public struct SettingsView: View {
                             .cornerRadius(12)
                         }
 
-                        // Data Management Section (Debug Only - Hidden by default)
+                        // Data Management Section (Debug Only - Completely removed from Release builds)
+                        #if DEBUG
                         if debugModeEnabled {
                             settingsSection(title: "Data", icon: "internaldrive.fill") {
                                 VStack(spacing: 0) {
@@ -135,6 +140,7 @@ public struct SettingsView: View {
                                 .cornerRadius(12)
                             }
                         }
+                        #endif
 
                         // About Section
                         settingsSection(title: "About", icon: "info.circle.fill") {
@@ -194,9 +200,11 @@ public struct SettingsView: View {
                 }
             }
             #if os(iOS)
+            #if DEBUG
             .sheet(isPresented: $showingDebugLogs) {
                 DebugLogsView()
             }
+            #endif
             #endif
             .confirmationDialog(
                 "Delete Account",
