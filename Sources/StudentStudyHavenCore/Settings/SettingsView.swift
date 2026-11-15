@@ -78,6 +78,7 @@ public struct SettingsView: View {
                         }
 
                         // Data Management Section
+                        #if DEBUG
                         settingsSection(title: "Data", icon: "internaldrive.fill") {
                             VStack(spacing: 0) {
                                 #if os(iOS)
@@ -132,6 +133,7 @@ public struct SettingsView: View {
                             .background(Color.white.opacity(0.05))
                             .cornerRadius(12)
                         }
+                        #endif
 
                         // About Section
                         settingsSection(title: "About", icon: "info.circle.fill") {
