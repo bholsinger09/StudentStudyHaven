@@ -75,7 +75,9 @@ public final class CreateStudyGroupViewModel: ObservableObject {
                 memberIds: group.memberIds
             )
             
+            #if DEBUG
             print("✅ CreateStudyGroupViewModel: Group created - \(group.name) (ID: \(group.id))")
+            #endif
             LogManager.shared.log("✅ CreateStudyGroupViewModel: Group object created successfully (ID: \(group.id))", level: "INFO")
             
             // VERIFY: Try to fetch the record back immediately to confirm it was saved
@@ -90,16 +92,22 @@ public final class CreateStudyGroupViewModel: ObservableObject {
             
             // Wait a brief moment for CloudKit to sync
             try await Task.sleep(for: .milliseconds(500))
+            #if DEBUG
             print("✅ CreateStudyGroupViewModel: Waited for CloudKit sync")
+            #endif
             
             // Refresh the groups list so observers get the new group
             do {
                 LogManager.shared.logRefreshStart(userId: userId)
                 let refreshedGroups = try await studyGroupRepository.getStudyGroups(for: userId)
+                #if DEBUG
                 print("✅ CreateStudyGroupViewModel: Groups refreshed from repository (\(refreshedGroups.count) groups)")
+                #endif
                 LogManager.shared.logRefreshSuccess(count: refreshedGroups.count)
             } catch {
+                #if DEBUG
                 print("⚠️ CreateStudyGroupViewModel: Failed to refresh groups - \(error)")
+                #endif
                 LogManager.shared.logRefreshError(error.localizedDescription)
                 // Continue anyway - don't fail
             }
@@ -107,7 +115,9 @@ public final class CreateStudyGroupViewModel: ObservableObject {
             // Trigger refresh in parent view model (this will load groups again)
             if let onRefreshNeeded = onRefreshNeeded {
                 await onRefreshNeeded()
+                #if DEBUG
                 print("✅ CreateStudyGroupViewModel: Refresh callback executed")
+                #endif
             }
             
             LogManager.shared.logGroupCreationComplete(groupId: group.id)

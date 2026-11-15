@@ -18,13 +18,17 @@ public class CloudKitStudyGroupRepositoryImpl: StudyGroupRepositoryProtocol {
     private var groupsSubject = PassthroughSubject<[StudyGroup], Never>()
     
     public init() {
+        #if DEBUG
         print("🔧 CloudKitStudyGroupRepositoryImpl.init() - Initializing repository")
         print("   CloudKitManager: \(CloudKitManager.shared)")
         print("   Record Type: \(recordType)")
+        #endif
         
         // Subscribe to study group changes for real-time updates
         Task {
+            #if DEBUG
             print("🔧 Subscribing to study group changes...")
+            #endif
             try? await cloudKitManager.subscribe(toRecordType: recordType)
         }
     }
@@ -110,18 +114,22 @@ public class CloudKitStudyGroupRepositoryImpl: StudyGroupRepositoryProtocol {
     
     /// Create a new study group
     public func createStudyGroup(_ studyGroup: StudyGroup) async throws -> StudyGroup {
+        #if DEBUG
         print("💾 CloudKitStudyGroupRepositoryImpl.createStudyGroup() - Creating: \(studyGroup.name)")
         print("   - ID: \(studyGroup.id)")
         print("   - memberIds: \(studyGroup.memberIds)")
         print("   - createdBy: \(studyGroup.createdBy)")
         print("   - description: \(studyGroup.description ?? "nil")")
         print("   - maxMembers: \(studyGroup.maxMembers.map(String.init) ?? "nil")")
+        #endif
         
         let record = studyGroup.toCKRecord()
         
+        #if DEBUG
         print("💾 CloudKitStudyGroupRepositoryImpl: Converting to CKRecord...")
         print("   Record Type: \(record.recordType)")
         print("   Record ID: \(record.recordID.recordName)")
+        #endif
         
         // Build field dictionary for logging
         var fields: [String: String] = [:]
@@ -140,6 +148,7 @@ public class CloudKitStudyGroupRepositoryImpl: StudyGroupRepositoryProtocol {
             fields: fields
         )
         
+        #if DEBUG
         if let memberIds = record["memberIds"] {
             print("   ✅ Record has memberIds: \(memberIds)")
         } else {
@@ -153,17 +162,22 @@ public class CloudKitStudyGroupRepositoryImpl: StudyGroupRepositoryProtocol {
         }
         
         print("💾 About to call cloudKitManager.save()...")
+        #endif
         LogManager.shared.logCloudKitSaveAttempt(recordId: record.recordID.recordName)
         
         do {
             let savedRecord = try await cloudKitManager.save(record: record)
+            #if DEBUG
             print("✅ CloudKitStudyGroupRepositoryImpl: Successfully saved to CloudKit!")
             print("   Saved Record ID: \(savedRecord.recordID.recordName)")
+            #endif
             
             LogManager.shared.logCloudKitSaveSuccess(recordId: savedRecord.recordID.recordName)
         } catch {
+            #if DEBUG
             print("❌ CloudKitStudyGroupRepositoryImpl.createStudyGroup() - Save failed!")
             print("   Error: \(error)")
+            #endif
             
             let nsError = error as NSError
             LogManager.shared.logCloudKitSaveError(

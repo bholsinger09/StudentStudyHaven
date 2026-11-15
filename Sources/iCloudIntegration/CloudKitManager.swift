@@ -42,13 +42,11 @@ public actor CloudKitManager {
     
     /// Initialize CloudKit - Check sign-in status
     public func initialize() async throws {
+        #if DEBUG
         print("🔐 CloudKitManager.initialize() - Starting initialization")
         print("   Container ID: \(container.containerIdentifier ?? "unknown")")
         print("   Database Scope: \(privateDatabase.databaseScope)")
-        #if DEBUG
         print("   BUILD MODE: DEBUG (should use Development environment)")
-        #else
-        print("   BUILD MODE: RELEASE (uses Production/Sandbox environment)")
         #endif
         
         do {
@@ -56,14 +54,17 @@ public actor CloudKitManager {
             let recordID = try await container.userRecordID()
             self.isSignedIn = true
             
+            #if DEBUG
             print("✅ CloudKitManager: Successfully authenticated to iCloud")
             print("   User Record ID: \(recordID.recordName)")
             print("   Zone ID: \(recordID.zoneID)")
             print("   Container: \(container.containerIdentifier ?? "unknown")")
             print("✅ CloudKit initialized successfully")
+            #endif
         } catch {
             self.isSignedIn = false
             let nsError = error as NSError
+            #if DEBUG
             print("❌ CloudKitManager.initialize() - FAILED to authenticate")
             print("   Error: \(error)")
             print("   Domain: \(nsError.domain)")
@@ -82,6 +83,7 @@ public actor CloudKitManager {
                     print("   🔴 ERROR CODE: \(nsError.code)")
                 }
             }
+            #endif
             
             throw CloudKitError.notSignedIn
         }
@@ -217,7 +219,9 @@ public actor CloudKitManager {
         // Note: Subscriptions in CloudKit require push notifications to be set up
         // For now, we skip subscriptions to avoid crashes during initialization
         // Real-time updates can be implemented via manual polling if needed
+        #if DEBUG
         print("ℹ️  Subscriptions disabled (requires push notification setup)")
+        #endif
     }
     
     /// Get current user's record ID
