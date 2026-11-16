@@ -57,6 +57,12 @@ struct HomeView: View {
                     selectedCollege = newValue
                 }
             }
+            .onChange(of: selectedCollege) { newValue in
+                // Update appState when college selection changes
+                if let newCollege = newValue {
+                    appState.updateUserCollege(collegeId: newCollege)
+                }
+            }
         }
     }
 }

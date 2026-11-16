@@ -89,4 +89,13 @@ public class AppState: ObservableObject {
             await ErrorMonitor.shared.setUserLoggedIn(false)
         }
     }
+
+    public func updateUserCollege(collegeId: String) {
+        print("🏫 AppState.updateUserCollege() - Updating user college to: \(collegeId)")
+        if var user = currentUser {
+            user.collegeId = collegeId
+            currentUser = user
+            print("✅ AppState: User college updated to \(collegeId)")
+        }
+    }
 }
