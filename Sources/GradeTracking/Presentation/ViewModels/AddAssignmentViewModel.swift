@@ -83,6 +83,10 @@ public class AddAssignmentViewModel: ObservableObject {
         
         let description = self.description.isEmpty ? nil : self.description
         
+        let input = score.trimmingCharacters(in: .whitespacesAndNewlines)
+        let initialScore = Double(input)
+        if !input.isEmpty && initialScore == nil { throw ValidationError.invalidScore }
+
         let assignment = try await addAssignmentUseCase.execute(
             classId: classId,
             name: name,
@@ -90,7 +94,8 @@ public class AddAssignmentViewModel: ObservableObject {
             weight: weightDouble,
             maxScore: maxScoreDouble,
             type: type,
-            description: description
+            description: description,
+            score: initialScore
         )
         
         // Reset form

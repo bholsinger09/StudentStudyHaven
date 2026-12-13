@@ -2,7 +2,7 @@ import Core
 import SwiftUI
 
 /// Home tab with college selection and dashboard
-struct HomeView: View {
+struct CollegeHomeView: View {
     @EnvironmentObject var appState: AppState
     @AppStorage("selectedCollegeName") private var storedCollegeName: String = ""
     @State private var selectedCollege: String?

@@ -8,6 +8,7 @@ import iCloudIntegration
 /// Uses Apple's native CloudKit for class data persistence
 public class CloudKitClassRepositoryImpl: ClassRepositoryProtocol {
     private let cloudKitManager = CloudKitManager.shared
+    private let recent = RecentWrites<Class>()
     private let recordType = CloudKitRecord.RecordType.class.rawValue
     
     // Cache for in-memory storage
@@ -33,9 +34,10 @@ public class CloudKitClassRepositoryImpl: ClassRepositoryProtocol {
             predicate: predicate
         )
         
-        let classes = records.compactMap { record in
+        let remote = records.compactMap { record in
             Class.fromCKRecord(record)
         }
+        let classes = await recent.merging(remote) { $0.userId == userId }
         
         // Cache them
         classes.forEach { classItem in
@@ -74,6 +76,7 @@ public class CloudKitClassRepositoryImpl: ClassRepositoryProtocol {
         let record = classItem.toCKRecord()
         
         _ = try await cloudKitManager.save(record: record)
+        await recent.saved(classItem)
         classCache[classItem.id] = classItem
         
         // Notify subscribers
@@ -87,6 +90,7 @@ public class CloudKitClassRepositoryImpl: ClassRepositoryProtocol {
         let record = classItem.toCKRecord()
         
         _ = try await cloudKitManager.save(record: record)
+        await recent.saved(classItem)
         classCache[classItem.id] = classItem
         
         // Notify subscribers
@@ -104,6 +108,7 @@ public class CloudKitClassRepositoryImpl: ClassRepositoryProtocol {
         
         let recordID = CKRecord.ID(recordName: id)
         try await cloudKitManager.delete(recordID: recordID)
+        await recent.deleted(id)
         
         let deletedClass = classCache.removeValue(forKey: id)
         

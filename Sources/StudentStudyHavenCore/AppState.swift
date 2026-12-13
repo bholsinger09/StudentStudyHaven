@@ -81,6 +81,8 @@ public class AppState: ObservableObject {
     public func logout() async {
         print("🔓 AppState.logout() - User logging out")
         try? await authRepository.logout()
+        if let user = currentUser { await AssignmentAlerts.reconcile(user: user.id, active: []) }
+        GoalSnapshot.publish(minutes: 0, goal: 0)
         currentUser = nil
         isAuthenticated = false
         // Notify ErrorMonitor that user is logged out

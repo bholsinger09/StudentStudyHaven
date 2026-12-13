@@ -31,7 +31,16 @@ public struct ClassListView: View {
     public var body: some View {
         contentView
             .navigationTitle("Classes")
+            .refreshable { await viewModel.loadClasses() }
             .toolbar {
+                ToolbarItem(placement: .automatic) {
+                    Button {
+                        Task { await viewModel.loadClasses() }
+                    } label: {
+                        Label("Refresh classes", systemImage: "arrow.clockwise")
+                    }
+                    .disabled(viewModel.isLoading)
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Button(action: { showingAddClass = true }) {
                         Image(systemName: "plus")
@@ -53,12 +62,12 @@ public struct ClassListView: View {
             }
             .onReceive(
                 NotificationCenter.default.publisher(for: NSNotification.Name("ClassDidSave"))
-            ) { _ in
-                Task {
-                    await viewModel.loadClasses()
-                }
+            ) { notification in
+                guard let saved = notification.object as? Class else { return }
+                viewModel.acceptSavedClass(saved)
+                Task { await viewModel.loadAssignmentData() }
             }
-            .alert("Error", isPresented: .constant(viewModel.errorMessage != nil && !viewModel.classes.isEmpty)) {
+            .alert("Error", isPresented: .constant(viewModel.errorMessage != nil)) {
                 Button("OK") {
                     viewModel.errorMessage = nil
                 }
@@ -71,7 +80,7 @@ public struct ClassListView: View {
 
     @ViewBuilder
     private var contentView: some View {
-        if viewModel.isLoading {
+        if viewModel.isLoading && viewModel.classes.isEmpty {
             ProgressView()
         } else if viewModel.classes.isEmpty {
             EmptyClassesView {
@@ -83,7 +92,10 @@ public struct ClassListView: View {
                 if !viewModel.todayClasses.isEmpty {
                     Section("Today's Classes") {
                         ForEach(viewModel.upcomingClasses) { classItem in
-                            NavigationLink(destination: ClassDetailView(classItem: classItem)) {
+                            NavigationLink(destination: ClassDetailView(
+                            classItem: classItem, classRepository: classRepository,
+                            assignmentRepository: assignmentRepository
+                        )) {
                                 TodayClassRow(classItem: classItem)
                             }
                         }
@@ -93,7 +105,10 @@ public struct ClassListView: View {
                 // All Classes Section
                 Section("All Classes") {
                     ForEach(viewModel.classes) { classItem in
-                        NavigationLink(destination: ClassDetailView(classItem: classItem)) {
+                        NavigationLink(destination: ClassDetailView(
+                            classItem: classItem, classRepository: classRepository,
+                            assignmentRepository: assignmentRepository
+                        )) {
                             ClassRowWithAssignmentsView(
                                 classItem: classItem,
                                 assignmentStats: viewModel.assignmentStats[classItem.id],

@@ -167,6 +167,10 @@ public class EditAssignmentViewModel: ObservableObject {
             throw NSError(domain: "", code: 0, userInfo: [NSLocalizedDescriptionKey: "Weight must be a number"])
         }
         
+        let input = score.trimmingCharacters(in: .whitespacesAndNewlines)
+        let initialScore = Double(input)
+        if !input.isEmpty && initialScore == nil { throw ValidationError.invalidScore }
+
         _ = try await addAssignmentUseCase.execute(
             classId: selectedClassId,
             name: name,
@@ -174,7 +178,8 @@ public class EditAssignmentViewModel: ObservableObject {
             weight: weightVal,
             maxScore: maxScoreVal,
             type: type,
-            description: description.isEmpty ? nil : description
+            description: description.isEmpty ? nil : description,
+            score: initialScore
         )
     }
     

@@ -10,7 +10,7 @@ public struct CourseGradeInfo: Identifiable, Codable, Equatable {
     }
     
     public var currentGrade: Double {
-        let completedAssignments = assignments.filter { $0.isSubmitted }
+        let completedAssignments = assignments.filter { $0.score != nil }
         
         guard !completedAssignments.isEmpty else { return 0 }
         
@@ -58,8 +58,8 @@ public struct CourseGradeInfo: Identifiable, Codable, Equatable {
     }
     
     public func requiredScoreForTarget(_ targetPercentage: Double) -> Double? {
-        let pendingAssignments = assignments.filter { !$0.isSubmitted }
-        let completedAssignments = assignments.filter { $0.isSubmitted }
+        let pendingAssignments = assignments.filter { $0.score == nil && $0.plan?.status != .excused }
+        let completedAssignments = assignments.filter { $0.score != nil }
         
         guard !pendingAssignments.isEmpty else { return nil }
         

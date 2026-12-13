@@ -7,7 +7,13 @@ public struct ClassDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showEditSheet = false
 
-    public init(classItem: Class) {
+    let classRepository: ClassRepositoryProtocol
+    let assignmentRepository: AssignmentRepositoryProtocol
+
+    public init(classItem: Class, classRepository: ClassRepositoryProtocol,
+                assignmentRepository: AssignmentRepositoryProtocol) {
+        self.classRepository = classRepository
+        self.assignmentRepository = assignmentRepository
         self.classItem = classItem
     }
 
@@ -38,6 +44,9 @@ public struct ClassDetailView: View {
                     }
                 }
                 .padding(.horizontal)
+
+                ClassAssignments(classItem: classItem, classes: classRepository, work: assignmentRepository)
+                    .padding(.horizontal)
 
                 // Schedule Section
                 if !classItem.schedule.isEmpty {

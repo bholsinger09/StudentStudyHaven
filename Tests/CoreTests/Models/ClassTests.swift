@@ -22,7 +22,7 @@ final class ClassTests: XCTestCase {
         let startTime = Date()
         let endTime = Date().addingTimeInterval(3600)  // 1 hour later
 
-        let timeSlot = TimeSlot(
+        let timeSlot = Class.TimeSlot(
             dayOfWeek: .monday,
             startTime: startTime,
             endTime: endTime
@@ -36,7 +36,7 @@ final class ClassTests: XCTestCase {
 
     func testClassWithSchedule() {
         let userId = UUID().uuidString
-        let timeSlot = TimeSlot(
+        let timeSlot = Class.TimeSlot(
             dayOfWeek: .monday,
             startTime: Date(),
             endTime: Date().addingTimeInterval(3600)

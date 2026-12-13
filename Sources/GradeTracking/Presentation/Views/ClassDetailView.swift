@@ -134,7 +134,7 @@ struct AssignmentRow: View {
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         } else {
-                            Text("Not submitted")
+                            Text(assignment.statusLabel)
                                 .font(.caption)
                                 .foregroundColor(.orange)
                         }
@@ -156,7 +156,7 @@ struct AssignmentRow: View {
                 }
             }
             
-            if assignment.isDuesoon && !assignment.isSubmitted {
+            if assignment.isDuesoon && assignment.needsAction {
                 Text("Due: \(assignment.dueDate.formatted(date: .abbreviated, time: .omitted))")
                     .font(.caption)
                     .foregroundColor(.red)

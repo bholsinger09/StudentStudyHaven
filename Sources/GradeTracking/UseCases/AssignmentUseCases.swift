@@ -15,7 +15,8 @@ public class AddAssignmentUseCase {
         weight: Double,
         maxScore: Double = 100,
         type: AssignmentType = .homework,
-        description: String? = nil
+        description: String? = nil,
+        score: Double? = nil
     ) async throws -> Assignment {
         // Validation
         guard !name.trimmingCharacters(in: .whitespaces).isEmpty else {
@@ -30,11 +31,16 @@ public class AddAssignmentUseCase {
             throw ValidationError.invalidMaxScore
         }
         
+        if let score, !(0...maxScore).contains(score) {
+            throw ValidationError.invalidScore
+        }
+
         let assignment = Assignment(
             classId: classId,
             name: name,
             dueDate: dueDate,
             description: description,
+            score: score,
             maxScore: maxScore,
             weight: weight,
             type: type
@@ -69,7 +75,6 @@ public class UpdateAssignmentScoreUseCase {
             assignment.type = type
         }
         
-        assignment.updatedAt = Date()
         
         return try await assignmentRepository.updateAssignment(assignment)
     }

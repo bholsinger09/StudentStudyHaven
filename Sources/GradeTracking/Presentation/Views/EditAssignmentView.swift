@@ -57,7 +57,7 @@ public struct EditAssignmentView: View {
             }
             
             Section("Due Date") {
-                DatePicker("Due Date", selection: $viewModel.dueDate, displayedComponents: .date)
+                DatePicker("Due Date", selection: $viewModel.dueDate)
                     .disabled(!viewModel.isCreating)
             }
             

@@ -8,6 +8,7 @@ import iCloudIntegration
 /// Uses Apple's native CloudKit for grade tracking data persistence
 public class CloudKitAssignmentRepositoryImpl: AssignmentRepositoryProtocol {
     private let cloudKitManager = CloudKitManager.shared
+    private let recent = RecentWrites<Assignment>()
     private let recordType = CloudKitRecord.RecordType.assignment.rawValue
     
     // Cache for in-memory storage
@@ -31,9 +32,10 @@ public class CloudKitAssignmentRepositoryImpl: AssignmentRepositoryProtocol {
             predicate: predicate
         )
         
-        let assignments = records.compactMap { record in
+        let remote = records.compactMap { record in
             Assignment.fromCKRecord(record)
         }
+        let assignments = await recent.merging(remote) { $0.classId == classId }
         
         // Cache them
         assignments.forEach { assignment in
@@ -71,6 +73,7 @@ public class CloudKitAssignmentRepositoryImpl: AssignmentRepositoryProtocol {
         let record = assignment.toCKRecord()
         
         _ = try await cloudKitManager.save(record: record)
+        await recent.saved(assignment)
         assignmentCache[assignment.id] = assignment
         
         // Notify subscribers
@@ -86,8 +89,15 @@ public class CloudKitAssignmentRepositoryImpl: AssignmentRepositoryProtocol {
         var updatedAssignment = assignment
         updatedAssignment.updatedAt = Date()
         
-        let record = updatedAssignment.toCKRecord()
+        let record = try await cloudKitManager.fetchRecord(withID: CKRecord.ID(recordName: assignment.id))
+        guard let server = Assignment.fromCKRecord(record), abs(server.updatedAt.timeIntervalSince(assignment.updatedAt)) < 0.002 else {
+            throw NSError(domain: "Assignment", code: 409, userInfo: [
+                NSLocalizedDescriptionKey: "This assignment changed. Refresh and try again."
+            ])
+        }
+        updatedAssignment.writeFields(to: record)
         _ = try await cloudKitManager.save(record: record)
+        await recent.saved(updatedAssignment)
         
         assignmentCache[assignment.id] = updatedAssignment
         
@@ -108,6 +118,7 @@ public class CloudKitAssignmentRepositoryImpl: AssignmentRepositoryProtocol {
         
         let recordID = CKRecord.ID(recordName: id)
         try await cloudKitManager.delete(recordID: recordID)
+        await recent.deleted(id)
         
         assignmentCache.removeValue(forKey: id)
     }
@@ -212,6 +223,14 @@ extension Assignment {
         let recordID = CKRecord.ID(recordName: id)
         let record = CKRecord(recordType: CloudKitRecord.RecordType.assignment.rawValue, recordID: recordID)
         
+        writeFields(to: record)
+        return record
+    }
+
+    fileprivate func writeFields(to record: CKRecord) {
+        if let plan {
+            record["workPlan"] = try? JSONEncoder().encode(plan)
+        }
         record["id"] = id
         record["classId"] = classId
         record["name"] = name
@@ -231,7 +250,6 @@ extension Assignment {
             record["score"] = NSNumber(value: score)
         }
         
-        return record
     }
     
     /// Create Assignment from CloudKit record
@@ -252,7 +270,7 @@ extension Assignment {
         let description = record["description"] as? String
         let score = record["score"] as? Double
         
-        return Assignment(
+        var assignment = Assignment(
             id: id,
             classId: classId,
             name: name,
@@ -265,5 +283,9 @@ extension Assignment {
             createdAt: createdAt,
             updatedAt: updatedAt
         )
+        if let data = record["workPlan"] as? Data {
+            assignment.plan = try? JSONDecoder().decode(WorkPlan.self, from: data)
+        }
+        return assignment
     }
 }

@@ -1,5 +1,29 @@
 import Foundation
 
+public enum WorkStatus: String, Codable, CaseIterable {
+    case notStarted = "Not started"
+    case started = "In progress"
+    case completed = "Completed"
+    case submitted = "Submitted"
+    case missing = "Missing"
+    case revision = "Returned for revision"
+    case excused = "Excused"
+}
+
+public struct ProjectStep: Codable, Equatable, Identifiable {
+    public private(set) var id = UUID()
+    public var title: String
+    public var done = false
+
+    public init(title: String) { self.title = title }
+}
+
+public struct WorkPlan: Codable, Equatable {
+    public var status: WorkStatus = .notStarted
+    public var steps: [ProjectStep] = []
+    public init() {}
+}
+
 public struct Assignment: Identifiable, Codable, Equatable {
     public let id: String
     public let classId: String
@@ -44,8 +68,18 @@ public struct Assignment: Identifiable, Codable, Equatable {
         return (score / maxScore) * 100
     }
     
+    public var plan: WorkPlan?
+
+    public var statusLabel: String {
+        score != nil ? "Graded" : (plan?.status ?? .notStarted).rawValue
+    }
+
+    public var needsAction: Bool {
+        !isSubmitted && plan?.status != .excused
+    }
+
     public var isSubmitted: Bool {
-        score != nil
+        score != nil || plan?.status == .submitted
     }
     
     public var isDuesoon: Bool {

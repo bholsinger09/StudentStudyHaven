@@ -16,7 +16,7 @@ final class UserTests: XCTestCase {
     }
 
     func testUserEquality() {
-        let id = UUID()
+        let id = UUID().uuidString
         let user1 = User(id: id, email: "test@example.com", name: "Test")
         let user2 = User(id: id, email: "test@example.com", name: "Test")
 

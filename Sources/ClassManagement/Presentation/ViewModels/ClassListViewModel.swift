@@ -29,6 +29,16 @@ public final class ClassListViewModel: ObservableObject {
         self.userId = userId
     }
 
+    func acceptSavedClass(_ item: Class) {
+        guard item.userId == userId else { return }
+        if let index = classes.firstIndex(where: { $0.id == item.id }) {
+            classes[index] = item
+        } else {
+            classes.append(item)
+        }
+        errorMessage = nil
+    }
+
     public func loadClasses() async {
         isLoading = true
         errorMessage = nil
@@ -83,18 +93,16 @@ public final class ClassListViewModel: ObservableObject {
         
         for assignment in assignments {
             // Count by submission status
-            if assignment.score != nil {
+            if !assignment.needsAction {
                 completed += 1
-            } else {
-                notSubmitted += 1
+                continue
             }
+            notSubmitted += 1
             
             // Count by due date relative to today
             if assignment.dueDate < now {
                 // Past due
-                if assignment.score == nil {
-                    expired += 1
-                }
+                expired += 1
             } else if assignment.dueDate <= oneWeekLater {
                 // Due within this week
                 currentDue += 1

@@ -7,17 +7,47 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		164FD6616A6ACD5633D66B1B /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DDC6BE8E2E53831543BBCBF3 /* Foundation.framework */; };
 		3660E77430574659006DEB60 /* StudentStudyHavenCore in Frameworks */ = {isa = PBXBuildFile; productRef = 3660E77330574659006DEB60 /* StudentStudyHavenCore */; };
 		36AC9ED13097E77900B6E86E /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 36AC9ED03097E77900B6E86E /* GoogleService-Info.plist */; };
+		65D3D78A862A2295EFEDBB4E /* HavenWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 011BDBB248C2B081F6E9C259 /* HavenWidget.swift */; };
+		BE2BB58B3589375C94E948BC /* HavenWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 7A9965D73985339E12C05FB9 /* HavenWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E1000000000000000000000000000001B /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000000000000001 /* iOSApp.swift */; };
 		E1000000000000000000000000000011B /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000000000000011 /* LaunchScreen.storyboard */; };
 		E1000000000000000000000000000012B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000000000000012 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		29C41B0D04C37F7D1811549A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E1000000000000000000000000000008 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C22CA7EBBBA2CB5292379F24;
+			remoteInfo = HavenWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		2CCC6CB080B7D5B304FBD59C /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BE2BB58B3589375C94E948BC /* HavenWidget.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		011BDBB248C2B081F6E9C259 /* HavenWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HavenWidget.swift; sourceTree = "<group>"; };
 		3660E76F30574475006DEB60 /* StudentStudyHaven.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StudentStudyHaven.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3660E78130598FC8006DEB60 /* StudentStudyHaven.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = StudentStudyHaven.entitlements; sourceTree = "<group>"; };
 		36AC9ED03097E77900B6E86E /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		7A9965D73985339E12C05FB9 /* HavenWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HavenWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		DDC6BE8E2E53831543BBCBF3 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		E1000000000000000000000000000001 /* iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSApp.swift; sourceTree = "<group>"; };
 		E1000000000000000000000000000002 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		E1000000000000000000000000000011 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
@@ -25,6 +55,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		B8C54E5965F4D9DEE63157B2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				164FD6616A6ACD5633D66B1B /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		E1000000000000000000000000000040 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -40,6 +78,7 @@
 			isa = PBXGroup;
 			children = (
 				3660E76F30574475006DEB60 /* StudentStudyHaven.app */,
+				7A9965D73985339E12C05FB9 /* HavenWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -47,8 +86,26 @@
 		3660E77230574659006DEB60 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				B2642CEF2464A46FC33EBCA6 /* iOS */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		B2642CEF2464A46FC33EBCA6 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				DDC6BE8E2E53831543BBCBF3 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		C0BB0ED94125FACF64F2ED21 /* HavenWidget */ = {
+			isa = PBXGroup;
+			children = (
+				011BDBB248C2B081F6E9C259 /* HavenWidget.swift */,
+			);
+			name = HavenWidget;
+			path = HavenWidget;
 			sourceTree = "<group>";
 		};
 		E1000000000000000000000000000010 = {
@@ -58,6 +115,7 @@
 				E1000000000000000000000000000020 /* StudentStudyHaven */,
 				3660E77230574659006DEB60 /* Frameworks */,
 				3660E77030574475006DEB60 /* Products */,
+				C0BB0ED94125FACF64F2ED21 /* HavenWidget */,
 			);
 			sourceTree = "<group>";
 		};
@@ -76,6 +134,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		C22CA7EBBBA2CB5292379F24 /* HavenWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A02DB6F254A3BD5018F90B20 /* Build configuration list for PBXNativeTarget "HavenWidget" */;
+			buildPhases = (
+				084AE3541F1E492C566999A5 /* Sources */,
+				B8C54E5965F4D9DEE63157B2 /* Frameworks */,
+				0A84E34CDA38D5D851FEA3BF /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HavenWidget;
+			productName = HavenWidget;
+			productReference = 7A9965D73985339E12C05FB9 /* HavenWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		E1000000000000000000000000000003 /* StudentStudyHaven */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = E1000000000000000000000000000004 /* Build configuration list for PBXNativeTarget "StudentStudyHaven" */;
@@ -83,10 +158,12 @@
 				E1000000000000000000000000000030 /* Sources */,
 				E1000000000000000000000000000040 /* Frameworks */,
 				E1000000000000000000000000000050 /* Resources */,
+				2CCC6CB080B7D5B304FBD59C /* Embed App Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				8DC15A45727B2CEB72954B90 /* PBXTargetDependency */,
 			);
 			name = StudentStudyHaven;
 			packageProductDependencies = (
@@ -113,18 +190,26 @@
 			);
 			mainGroup = E1000000000000000000000000000010;
 			packageReferences = (
-				3660E7713057454C006DEB60 /* XCLocalSwiftPackageReference "../" */,
+				3660E7713057454C006DEB60 /* XCLocalSwiftPackageReference ".." */,
 			);
 			productRefGroup = 3660E77030574475006DEB60 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				E1000000000000000000000000000003 /* StudentStudyHaven */,
+				C22CA7EBBBA2CB5292379F24 /* HavenWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		0A84E34CDA38D5D851FEA3BF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		E1000000000000000000000000000050 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -138,6 +223,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		084AE3541F1E492C566999A5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				65D3D78A862A2295EFEDBB4E /* HavenWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		E1000000000000000000000000000030 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -148,7 +241,61 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		8DC15A45727B2CEB72954B90 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = HavenWidget;
+			target = C22CA7EBBBA2CB5292379F24 /* HavenWidget */;
+			targetProxy = 29C41B0D04C37F7D1811549A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		5151AB6B13DCABC80611423C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = HavenWidget/HavenWidget.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = PL58734CZ4;
+				GENERATE_INFOPLIST_FILE = YES;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				PRODUCT_NAME = HavenWidget;
+				INFOPLIST_FILE = HavenWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 6.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bholsinger.studentstudyhaven.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		71E347DFCC1C744951AC6008 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = HavenWidget/HavenWidget.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = PL58734CZ4;
+				GENERATE_INFOPLIST_FILE = YES;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				PRODUCT_NAME = HavenWidget;
+				INFOPLIST_FILE = HavenWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 6.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bholsinger.studentstudyhaven.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 		E1000000000000000000000000000006 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -220,6 +367,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		A02DB6F254A3BD5018F90B20 /* Build configuration list for PBXNativeTarget "HavenWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				71E347DFCC1C744951AC6008 /* Release */,
+				5151AB6B13DCABC80611423C /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		E1000000000000000000000000000004 /* Build configuration list for PBXNativeTarget "StudentStudyHaven" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -241,7 +397,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		3660E7713057454C006DEB60 /* XCLocalSwiftPackageReference "../" */ = {
+		3660E7713057454C006DEB60 /* XCLocalSwiftPackageReference ".." */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../;
 		};
@@ -250,7 +406,7 @@
 /* Begin XCSwiftPackageProductDependency section */
 		3660E77330574659006DEB60 /* StudentStudyHavenCore */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 3660E7713057454C006DEB60 /* XCLocalSwiftPackageReference "../" */;
+			package = 3660E7713057454C006DEB60 /* XCLocalSwiftPackageReference ".." */;
 			productName = StudentStudyHavenCore;
 		};
 /* End XCSwiftPackageProductDependency section */

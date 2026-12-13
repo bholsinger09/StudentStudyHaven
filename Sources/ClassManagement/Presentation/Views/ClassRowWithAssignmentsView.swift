@@ -6,6 +6,7 @@ import SwiftUI
 struct ClassRowWithAssignmentsView: View {
     let classItem: Class
     let assignmentStats: AssignmentStats?
+    @AppStorage("classAssignmentOrder") private var order = AssignmentOrder.earliest
     let assignments: [Assignment]
     let assignmentRepository: AssignmentRepositoryProtocol
     let classRepository: ClassRepositoryProtocol
@@ -77,13 +78,13 @@ struct ClassRowWithAssignmentsView: View {
                     // Assignment details list
                     if !assignments.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
-                            ForEach(assignments) { assignment in
+                            ForEach(order.sorted(assignments)) { assignment in
                                 Button(action: {
                                     editingAssignment = assignment
                                     showEditSheet = true
                                 }) {
                                     HStack(spacing: 8) {
-                                        if assignment.score != nil {
+                                        if !assignment.needsAction {
                                             Image(systemName: "checkmark.circle.fill")
                                                 .foregroundColor(.green)
                                                 .font(.caption)
@@ -127,7 +128,7 @@ struct ClassRowWithAssignmentsView: View {
                                                 .fontWeight(.semibold)
                                                 .foregroundColor(.blue)
                                         } else {
-                                            Text("No grade")
+                                            Text(assignment.statusLabel)
                                                 .font(.caption)
                                                 .foregroundColor(.gray)
                                         }

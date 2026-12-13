@@ -5,11 +5,18 @@ public struct AddAssignmentView: View {
     @StateObject private var viewModel: AddAssignmentViewModel
     @Environment(\.dismiss) var dismiss
     
+    private let fixedClass: Class?
+    private let onSaved: (Assignment) -> Void
+
     public init(
         classRepository: ClassRepositoryProtocol,
         userId: String,
-        assignmentRepository: AssignmentRepositoryProtocol
+        assignmentRepository: AssignmentRepositoryProtocol,
+        fixedClass: Class? = nil,
+        onSaved: @escaping (Assignment) -> Void = { _ in }
     ) {
+        self.fixedClass = fixedClass
+        self.onSaved = onSaved
         _viewModel = StateObject(wrappedValue: AddAssignmentViewModel(
             addAssignmentUseCase: AddAssignmentUseCase(assignmentRepository: assignmentRepository),
             classRepository: classRepository,
@@ -21,7 +28,9 @@ public struct AddAssignmentView: View {
         NavigationStack {
             Form {
                 Section("Assignment Details") {
-                    if !viewModel.classes.isEmpty {
+                    if let fixedClass {
+                        LabeledContent("Class", value: fixedClass.name)
+                    } else if !viewModel.classes.isEmpty {
                         classPickerSection
                     } else if viewModel.isLoadingClasses {
                         ProgressView("Loading classes...")
@@ -37,11 +46,11 @@ public struct AddAssignmentView: View {
                 }
                 
                 Section("Due Date") {
-                    DatePicker("Due Date", selection: $viewModel.dueDate, displayedComponents: .date)
+                    DatePicker("Due Date", selection: $viewModel.dueDate)
                 }
                 
                 Section("Grading") {
-                    TextField("Score", text: $viewModel.score)
+                    TextField("Score (optional)", text: $viewModel.score)
                     
                     TextField("Max Points", text: $viewModel.maxScore)
                         .onChange(of: viewModel.maxScore) { _ in
@@ -75,7 +84,8 @@ public struct AddAssignmentView: View {
                         Button("Save") {
                             Task {
                                 do {
-                                    _ = try await viewModel.saveAssignment()
+                                    let saved = try await viewModel.saveAssignment()
+                                    onSaved(saved)
                                     dismiss()
                                 } catch {
                                     viewModel.error = error.localizedDescription
@@ -87,7 +97,12 @@ public struct AddAssignmentView: View {
                 }
             }
             .task {
-                await viewModel.loadClasses()
+                if let fixedClass {
+                    viewModel.selectedClassId = fixedClass.id
+                    viewModel.validateForm()
+                } else {
+                    await viewModel.loadClasses()
+                }
             }
         }
     }

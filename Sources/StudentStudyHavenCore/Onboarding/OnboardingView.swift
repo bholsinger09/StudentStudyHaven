@@ -36,6 +36,7 @@ let onboardingPages: [OnboardingPage] = [
 /// Onboarding view
 public struct OnboardingView: View {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+    @EnvironmentObject private var appState: AppState
     @State private var currentPage = 0
     @Environment(\.dismiss) private var dismiss
 
@@ -63,8 +64,8 @@ public struct OnboardingView: View {
                             .tag(index)
                     }
 
-                    // College selection page
-                    CollegeSelectionView()
+                    // Education level
+                    EducationPicker(userID: appState.currentUser?.id ?? "").preferredColorScheme(.dark)
                         .tag(onboardingPages.count)
                 }
 

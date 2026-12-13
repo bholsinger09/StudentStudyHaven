@@ -97,7 +97,8 @@ struct MainTabView: View {
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            HomeView()
+            AcademicHome(userID: appState.currentUser?.id ?? "")
+                .id(appState.currentUser?.id)
                 .tabItem {
                     Label("Home", systemImage: "house.fill")
                 }
@@ -186,7 +187,10 @@ struct ClassListView: View {
             } else {
                 List {
                     ForEach(classes) { classItem in
-                        NavigationLink(destination: ClassDetailView(classItem: classItem)) {
+                        NavigationLink(destination: ClassDetailView(
+                            classItem: classItem, classRepository: appState.classRepository,
+                            assignmentRepository: appState.assignmentRepository
+                        )) {
                             ClassRow(classItem: classItem)
                         }
                     }
