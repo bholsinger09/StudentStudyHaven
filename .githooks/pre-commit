@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""Check staged blobs without displaying matched credentials."""
+import os
+import re
+import subprocess
+import sys
+
+def git(*args):
+    return subprocess.check_output(["git", *args])
+
+key = re.compile(
+    rb"AIza[\w-]{35}|SG\.[\w-]{20,}\.[\w-]{30,}|sk-[\w-]{30,}|"
+    rb"-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----|"
+    rb"""(?i:(?:api[_-]?key|access[_-]?token|client[_-]?secret)["']?\s*[:=]\s*["']?[\w./+-]{16,})"""
+)
+blocked = False
+for raw in git("diff", "--cached", "--name-only", "--diff-filter=ACMRT", "-z").split(b"\0"):
+    if not raw:
+        continue
+    path = os.fsdecode(raw)
+    if os.path.basename(path).startswith("GoogleService-Info") and path.endswith(".plist"):
+        print("Local Google configuration cannot be committed:", path, file=sys.stderr)
+        blocked = True
+        continue
+    if key.search(git("show", ":" + path)):
+        print("Possible secret in staged file:", path, file=sys.stderr)
+        blocked = True
+sys.exit(int(blocked))
