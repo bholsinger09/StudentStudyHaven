@@ -91,3 +91,17 @@ iOSInjectionProject/
 
 ## macOS specific
 .DS_Store
+
+# Local credentials and configuration, including numbered copies
+GoogleService-Info*.plist
+.env
+.env.*
+!.env.example
+*.local.xcconfig
+[Ss]ecrets*.xcconfig
+[Ss]ecrets*.plist
+APIKeys*.plist
+*.p8
+*.p12
+*.pem
+*.key

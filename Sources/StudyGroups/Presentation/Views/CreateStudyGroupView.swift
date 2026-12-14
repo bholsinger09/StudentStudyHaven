@@ -62,6 +62,9 @@ public struct CreateStudyGroupView: View {
                 Button("Create") {
                     Task {
                         if await viewModel.createGroup() {
+                            // Delay dismissal to ensure CloudKit operations complete
+                            // This prevents the sheet environment from cancelling pending CloudKit tasks
+                            try? await Task.sleep(for: .milliseconds(1000))
                             onDismiss()
                         }
                     }

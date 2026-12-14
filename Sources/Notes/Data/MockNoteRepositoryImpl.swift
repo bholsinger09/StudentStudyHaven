@@ -9,6 +9,10 @@ public final class MockNoteRepositoryImpl: NoteRepositoryProtocol {
     private let changesSubject = PassthroughSubject<DataChange<Note>, Never>()
     private var isObserving = false
 
+    package init(samples: [Note]) {
+        for item in samples { notes[item.id] = item }
+    }
+
     public init() {}
 
     public func getNotes(for classId: String) async throws -> [Note] {

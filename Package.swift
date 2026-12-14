@@ -1,3 +1,4 @@
+
 // swift-tools-version: 5.9
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
@@ -10,12 +11,15 @@ let package = Package(
         .macOS(.v13),
     ],
     products: [
-        .executable(
-            name: "StudentStudyHaven",
-            targets: ["App"]),
+        .library(
+            name: "StudentStudyHavenCore",
+            targets: ["StudentStudyHavenCore"]),
         .library(
             name: "Core",
             targets: ["Core"]),
+        .library(
+            name: "iCloudIntegration",
+            targets: ["iCloudIntegration"]),
         .library(
             name: "Authentication",
             targets: ["Authentication"]),
@@ -31,23 +35,33 @@ let package = Package(
         .library(
             name: "StudyGroups",
             targets: ["StudyGroups"]),
+        .library(
+            name: "GradeTracking",
+            targets: ["GradeTracking"]),
     ],
     dependencies: [
-        // No external dependencies - using Firebase REST API
+        // CloudKit is built-in to iOS - no external dependency needed!
     ],
     targets: [
-        // MARK: - App Target
-        .executableTarget(
-            name: "App",
+        // MARK: - App Library Target
+        .target(
+            name: "StudentStudyHavenCore",
             dependencies: [
                 "Core",
+                "iCloudIntegration",
                 "Authentication",
                 "ClassManagement",
                 "Flashcards",
                 "Notes",
                 "StudyGroups",
+                "GradeTracking",
             ],
-            path: "Sources/App"),
+            path: "Sources/StudentStudyHavenCore"),
+
+        .testTarget(
+            name: "ReviewAccessTests",
+            dependencies: ["StudentStudyHavenCore", "Authentication", "Core"],
+            path: "Tests/ReviewAccessTests"),
 
         // MARK: - Core Module
         .target(
@@ -59,13 +73,25 @@ let package = Package(
             dependencies: ["Core"],
             path: "Tests/CoreTests"),
 
+        // MARK: - iCloud Integration Module (CloudKit)
+        .target(
+            name: "iCloudIntegration",
+            dependencies: [
+                "Core",
+            ],
+            path: "Sources/iCloudIntegration"),
+
         // MARK: - Authentication Module
         .target(
             name: "Authentication",
             dependencies: [
                 "Core",
+                "iCloudIntegration",
             ],
-            path: "Sources/Authentication"),
+            path: "Sources/Authentication",
+            linkerSettings: [
+                .linkedFramework("AuthenticationServices", .when(platforms: [.iOS, .macOS])),
+            ]),
         .testTarget(
             name: "AuthenticationTests",
             dependencies: ["Authentication", "Core"],
@@ -76,6 +102,8 @@ let package = Package(
             name: "ClassManagement",
             dependencies: [
                 "Core",
+                "GradeTracking",
+                "iCloudIntegration",
             ],
             path: "Sources/ClassManagement"),
         .testTarget(
@@ -88,6 +116,7 @@ let package = Package(
             name: "Flashcards",
             dependencies: [
                 "Core",
+                "iCloudIntegration",
             ],
             path: "Sources/Flashcards"),
         .testTarget(
@@ -100,6 +129,7 @@ let package = Package(
             name: "Notes",
             dependencies: [
                 "Core",
+                "iCloudIntegration",
             ],
             path: "Sources/Notes"),
         .testTarget(
@@ -112,11 +142,25 @@ let package = Package(
             name: "StudyGroups",
             dependencies: [
                 "Core",
+                "iCloudIntegration",
             ],
             path: "Sources/StudyGroups"),
         .testTarget(
             name: "StudyGroupsTests",
             dependencies: ["StudyGroups", "Core"],
             path: "Tests/StudyGroupsTests"),
+
+        // MARK: - Grade Tracking Module
+        .target(
+            name: "GradeTracking",
+            dependencies: [
+                "Core",
+                "iCloudIntegration",
+            ],
+            path: "Sources/GradeTracking"),
+        .testTarget(
+            name: "GradeTrackingTests",
+            dependencies: ["GradeTracking", "Core"],
+            path: "Tests/GradeTrackingTests"),
     ]
 )

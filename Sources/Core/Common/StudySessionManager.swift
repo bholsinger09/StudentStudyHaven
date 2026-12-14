@@ -20,7 +20,7 @@ public final class StudySessionManager: ObservableObject {
             }
         }
 
-        var displayName: String {
+        public var displayName: String {
             switch self {
             case .focus:
                 return "Focus Time"
@@ -75,6 +75,7 @@ public final class StudySessionManager: ObservableObject {
     // MARK: - Properties
 
     public var configuration: SessionConfiguration
+    public var onFocusCompleted: ((Int, Date) -> Void)?
     private var timer: Timer?
     private var sessionStartTime: Date?
     private var pausedTime: Date?
@@ -87,6 +88,8 @@ public final class StudySessionManager: ObservableObject {
         self.currentType = .focus(minutes: configuration.focusDuration)
         self.timeRemaining = currentType.duration
     }
+
+    deinit { timer?.invalidate() }
 
     // MARK: - Session Control
 
@@ -143,8 +146,7 @@ public final class StudySessionManager: ObservableObject {
 
     /// End the entire study session cycle
     public func endSession() {
-        stopTimer()
-        state = .idle
+        reset()
         completedSessions = 0
         currentType = .focus(minutes: configuration.focusDuration)
         timeRemaining = currentType.duration
@@ -155,10 +157,12 @@ public final class StudySessionManager: ObservableObject {
     // MARK: - Private Methods
 
     private func startTimer() {
-        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+        let tick = Timer(timeInterval: 1.0, repeats: true) { [weak self] _ in
             self?.timerTick()
         }
-        timer?.tolerance = 0.1
+        tick.tolerance = 0.1
+        timer = tick
+        RunLoop.main.add(tick, forMode: .common)
     }
 
     private func stopTimer() {
@@ -166,14 +170,18 @@ public final class StudySessionManager: ObservableObject {
         timer = nil
     }
 
-    private func timerTick() {
+    func timerTick(now: Date = Date()) {
+        guard state == .running, let start = sessionStartTime else { return }
+        let deadline = start.addingTimeInterval(currentType.duration + totalPausedDuration)
+        timeRemaining = max(0, ceil(deadline.timeIntervalSince(now)))
         guard timeRemaining > 0 else {
+            if case let .focus(minutes) = currentType {
+                onFocusCompleted?(minutes, deadline)
+            }
             completeCurrentSession()
             moveToNextSession()
             return
         }
-
-        timeRemaining -= 1
     }
 
     private func completeCurrentSession() {
@@ -251,7 +259,7 @@ public final class StudySessionManager: ObservableObject {
         let remaining =
             configuration.sessionsBeforeLongBreak
             - (completedSessions % configuration.sessionsBeforeLongBreak)
-        return remaining == configuration.sessionsBeforeLongBreak ? 0 : remaining
+        return remaining
     }
 }
 

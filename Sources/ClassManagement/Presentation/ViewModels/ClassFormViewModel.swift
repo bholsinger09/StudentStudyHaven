@@ -54,10 +54,11 @@ public final class ClassFormViewModel: ObservableObject {
                 location: location.isEmpty ? nil : location
             )
 
+            let saved: Class
             if existingClass != nil {
-                _ = try await updateClassUseCase.execute(classItem: classItem)
+                saved = try await updateClassUseCase.execute(classItem: classItem)
             } else {
-                _ = try await createClassUseCase.execute(classItem: classItem)
+                saved = try await createClassUseCase.execute(classItem: classItem)
             }
 
             isSaved = true
@@ -65,7 +66,7 @@ public final class ClassFormViewModel: ObservableObject {
             // Notify that a class was saved
             NotificationCenter.default.post(
                 name: NSNotification.Name("ClassDidSave"),
-                object: nil
+                object: saved
             )
         } catch let error as AppError {
             errorMessage = error.localizedDescription

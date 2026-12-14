@@ -9,6 +9,10 @@ public final class MockFlashcardRepositoryImpl: FlashcardRepositoryProtocol {
     private let changesSubject = PassthroughSubject<DataChange<Flashcard>, Never>()
     private var isObserving = false
 
+    package init(samples: [Flashcard]) {
+        for item in samples { flashcards[item.id] = item }
+    }
+
     public init() {}
 
     public func getFlashcards(for classId: String) async throws -> [Flashcard] {

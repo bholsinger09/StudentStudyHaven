@@ -3,12 +3,19 @@ import Core
 import Foundation
 
 /// Mock implementation of StudyGroupRepository for development and testing
+/// 
+/// NOTE: For production, disable mock repositories in DependencyContainer.useMockRepositories
+/// and use FirebaseStudyGroupRepositoryImpl instead for real persistent data.
 public final class MockStudyGroupRepositoryImpl: StudyGroupRepositoryProtocol {
     private var studyGroups: [String: StudyGroup] = [:]
     private let studyGroupsSubject = CurrentValueSubject<[StudyGroup], Never>([])
     private let changesSubject = PassthroughSubject<DataChange<StudyGroup>, Never>()
     private var isObserving = false
     
+    package init(samples: [StudyGroup]) {
+        for item in samples { studyGroups[item.id] = item }
+    }
+
     public init() {}
     
     public func getStudyGroups(for userId: String) async throws -> [StudyGroup] {

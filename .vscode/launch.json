@@ -19,6 +19,146 @@
             "target": "StudentStudyHaven",
             "configuration": "release",
             "preLaunchTask": "swift: Build Release StudentStudyHaven"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:StudentStudyHaven}",
+            "name": "Debug StudentStudyHavenApp",
+            "target": "StudentStudyHavenApp",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug StudentStudyHavenApp"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:StudentStudyHaven}",
+            "name": "Release StudentStudyHavenApp",
+            "target": "StudentStudyHavenApp",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release StudentStudyHavenApp"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:StudentStudyHaven}",
+            "name": "Debug StudentStudyHaven-iOS",
+            "target": "StudentStudyHaven-iOS",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug StudentStudyHaven-iOS"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:StudentStudyHaven}",
+            "name": "Release StudentStudyHaven-iOS",
+            "target": "StudentStudyHaven-iOS",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release StudentStudyHaven-iOS"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:StudentStudyHaven}",
+            "name": "Debug StudentStudyHaven-macOS",
+            "target": "StudentStudyHaven-macOS",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug StudentStudyHaven-macOS"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:StudentStudyHaven}",
+            "name": "Release StudentStudyHaven-macOS",
+            "target": "StudentStudyHaven-macOS",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release StudentStudyHaven-macOS"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:StudentStudyHaven}",
+            "name": "Debug StudentStudyHavenIOS",
+            "target": "StudentStudyHavenIOS",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug StudentStudyHavenIOS"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:StudentStudyHaven}",
+            "name": "Release StudentStudyHavenIOS",
+            "target": "StudentStudyHavenIOS",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release StudentStudyHavenIOS"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:StudentStudyHaven}",
+            "name": "Debug StudentStudyHavenMacOS",
+            "target": "StudentStudyHavenMacOS",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug StudentStudyHavenMacOS"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:StudentStudyHaven}",
+            "name": "Release StudentStudyHavenMacOS",
+            "target": "StudentStudyHavenMacOS",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release StudentStudyHavenMacOS"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:StudentStudyHaven}",
+            "name": "Debug StudentStudyHavenMacOSApp",
+            "target": "StudentStudyHavenMacOSApp",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug StudentStudyHavenMacOSApp"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:StudentStudyHaven}",
+            "name": "Release StudentStudyHavenMacOSApp",
+            "target": "StudentStudyHavenMacOSApp",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release StudentStudyHavenMacOSApp"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:StudentStudyHaven}",
+            "name": "Debug StudentStudyHavenIOSApp",
+            "target": "StudentStudyHavenIOSApp",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug StudentStudyHavenIOSApp"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:StudentStudyHaven}",
+            "name": "Release StudentStudyHavenIOSApp",
+            "target": "StudentStudyHavenIOSApp",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release StudentStudyHavenIOSApp"
         }
     ]
 }

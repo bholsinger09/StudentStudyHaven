@@ -3,18 +3,58 @@ import Core
 import Foundation
 
 /// Mock implementation of ClassRepository for development and testing
+/// Uses UserDefaults for local persistence so data survives app restarts
 public final class MockClassRepositoryImpl: ClassRepositoryProtocol {
     private var classes: [String: Class] = [:]
     private let classesSubject = CurrentValueSubject<[Class], Never>([])
     private let changesSubject = PassthroughSubject<DataChange<Class>, Never>()
     private var isObserving = false
+    
+    private let storageKey = "MockClassRepository_Classes"
+    private let storage: UserDefaults?
 
-    public init() {}
+    package init(samples: [Class]) {
+        storage = nil
+        for item in samples { classes[item.id] = item }
+    }
+
+    public init() {
+        storage = .standard
+        // Load persisted classes from UserDefaults
+        loadFromStorage()
+    }
+    
+    // MARK: - Storage
+    
+    private func loadFromStorage() {
+        if let data = storage?.data(forKey: storageKey) {
+            do {
+                let decoder = JSONDecoder()
+                let classes = try decoder.decode([Class].self, from: data)
+                for classItem in classes {
+                    self.classes[classItem.id] = classItem
+                }
+            } catch {
+                print("Error loading classes from storage: \(error)")
+            }
+        }
+    }
+    
+    private func saveToStorage() {
+        do {
+            let encoder = JSONEncoder()
+            let data = try encoder.encode(Array(classes.values))
+            storage?.set(data, forKey: storageKey)
+        } catch {
+            print("Error saving classes to storage: \(error)")
+        }
+    }
 
     public func getClasses(for userId: String) async throws -> [Class] {
         // Simulate network delay
         try await Task.sleep(nanoseconds: 300_000_000)
 
+        // Return classes for this userId
         return classes.values.filter { $0.userId == userId }
     }
 
@@ -34,6 +74,7 @@ public final class MockClassRepositoryImpl: ClassRepositoryProtocol {
         try await Task.sleep(nanoseconds: 300_000_000)
 
         classes[classItem.id] = classItem
+        saveToStorage()
 
         if isObserving {
             changesSubject.send(DataChange(type: .added, item: classItem))
@@ -54,6 +95,7 @@ public final class MockClassRepositoryImpl: ClassRepositoryProtocol {
         var updatedClass = classItem
         updatedClass.updatedAt = Date()
         classes[classItem.id] = updatedClass
+        saveToStorage()
 
         if isObserving {
             changesSubject.send(DataChange(type: .modified, item: updatedClass))
@@ -72,6 +114,7 @@ public final class MockClassRepositoryImpl: ClassRepositoryProtocol {
         }
 
         classes.removeValue(forKey: id)
+        saveToStorage()
 
         if isObserving {
             changesSubject.send(DataChange(type: .removed, item: deletedClass))
