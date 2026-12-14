@@ -4,6 +4,9 @@ import Core
 import Foundation
 import iCloudIntegration
 
+// Match the spelling deployed in the StudySession production schema.
+private let sessionGroupKey = "studeyGroupId"
+
 /// CloudKit-backed implementation of GroupStudySessionRepositoryProtocol
 /// Uses Apple's native CloudKit for study session data persistence
 public class CloudKitStudySessionRepositoryImpl: GroupStudySessionRepositoryProtocol {
@@ -27,7 +30,7 @@ public class CloudKitStudySessionRepositoryImpl: GroupStudySessionRepositoryProt
     
     /// Fetch all study sessions for a group
     public func getStudySessions(for groupId: String) async throws -> [GroupStudySession] {
-        let predicate = NSPredicate(format: "studyGroupId == %@", groupId)
+        let predicate = NSPredicate(format: "%K == %@", sessionGroupKey, groupId)
         let records = try await cloudKitManager.query(
             recordType: recordType,
             predicate: predicate
@@ -49,7 +52,7 @@ public class CloudKitStudySessionRepositoryImpl: GroupStudySessionRepositoryProt
     /// Fetch upcoming study sessions for a user
     public func getUpcomingSessions(for userId: String) async throws -> [GroupStudySession] {
         let now = Date()
-        let predicate = NSPredicate(format: "attendeeIds CONTAINS %@ AND scheduledAt > %@", userId, now as NSDate)
+        let predicate = NSPredicate(format: "attendeeIds CONTAINS %@", userId)
         let records = try await cloudKitManager.query(
             recordType: recordType,
             predicate: predicate
@@ -59,7 +62,8 @@ public class CloudKitStudySessionRepositoryImpl: GroupStudySessionRepositoryProt
             GroupStudySession.fromCKRecord(record)
         }
         
-        return sessions.sorted { $0.scheduledAt < $1.scheduledAt }
+        return sessions.filter { $0.status == .scheduled && $0.scheduledAt > now }
+            .sorted { $0.scheduledAt < $1.scheduledAt }
     }
     
     /// Fetch a single study session by ID
@@ -102,7 +106,7 @@ public class CloudKitStudySessionRepositoryImpl: GroupStudySessionRepositoryProt
     public func updateStudySession(_ session: GroupStudySession) async throws -> GroupStudySession {
         let record = session.toCKRecord()
         
-        _ = try await cloudKitManager.save(record: record)
+        try await cloudKitManager.update(record, optionalFields: ["description", "meetingLink", "location", "maxAttendees"])
         sessionCache[session.id] = session
         
         // Notify subscribers
@@ -183,19 +187,17 @@ extension GroupStudySession {
         let recordID = CKRecord.ID(recordName: id)
         let record = CKRecord(recordType: CloudKitRecord.RecordType.studySession.rawValue, recordID: recordID)
         
-        let isoFormatter = ISO8601DateFormatter()
-        
         record["id"] = id
-        record["studyGroupId"] = studyGroupId
+        record[sessionGroupKey] = studyGroupId
         record["title"] = title
         
         if let description = description {
             record["description"] = description
         }
         
-        record["scheduledAt"] = isoFormatter.string(from: scheduledAt)
-        record["createdAt"] = isoFormatter.string(from: createdAt)
-        record["updatedAt"] = isoFormatter.string(from: updatedAt)
+        record["scheduledAt"] = scheduledAt
+        record["createdAt"] = createdAt
+        record["updatedAt"] = updatedAt
         
         // Encode session details
         record["durationMinutes"] = NSNumber(value: durationMinutes)
@@ -225,21 +227,16 @@ extension GroupStudySession {
     /// Create GroupStudySession from CKRecord
     static func fromCKRecord(_ record: CKRecord) -> GroupStudySession? {
         let id = record.recordID.recordName
-        let isoFormatter = ISO8601DateFormatter()
-        
-        guard let studyGroupId = record["studyGroupId"] as? String,
+        guard let studyGroupId = record[sessionGroupKey] as? String,
               let title = record["title"] as? String,
-              let scheduledAtStr = record["scheduledAt"] as? String,
-              let createdAtStr = record["createdAt"] as? String,
-              let updatedAtStr = record["updatedAt"] as? String,
               let durationMinutes = record["durationMinutes"] as? NSNumber,
               let isVirtual = record["isVirtual"] as? NSNumber,
               let createdBy = record["createdBy"] as? String,
               let statusString = record["status"] as? String,
               let status = GroupStudySession.SessionStatus(rawValue: statusString),
-              let scheduledAt = isoFormatter.date(from: scheduledAtStr),
-              let createdAt = isoFormatter.date(from: createdAtStr),
-              let updatedAt = isoFormatter.date(from: updatedAtStr) else {
+              let scheduledAt = record["scheduledAt"] as? Date,
+              let createdAt = record["createdAt"] as? Date,
+              let updatedAt = record["updatedAt"] as? Date else {
             return nil
         }
         

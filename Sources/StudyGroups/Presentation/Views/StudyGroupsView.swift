@@ -23,7 +23,10 @@ public struct StudyGroupsView: View {
     private let userId: String
     private let collegeId: String
     
+    private let activity: GroupActivity
+
     public init(
+        activity: GroupActivity,
         viewModel: StudyGroupListViewModel,
         createStudyGroupUseCase: CreateStudyGroupUseCase,
         searchUsersUseCase: SearchUsersUseCase,
@@ -34,6 +37,7 @@ public struct StudyGroupsView: View {
         userId: String,
         collegeId: String
     ) {
+        self.activity = activity
         _viewModel = StateObject(wrappedValue: viewModel)
         self.createStudyGroupUseCase = createStudyGroupUseCase
         self.searchUsersUseCase = searchUsersUseCase
@@ -46,7 +50,8 @@ public struct StudyGroupsView: View {
     }
     
     public var body: some View {
-        NavigationStack {
+        // StudyGroupsTab owns navigation for the list and its detail screens.
+        Group {
             VStack(spacing: 0) {
                 // Custom Tab Selector
                 Picker("View", selection: $selectedTab) {
@@ -210,6 +215,7 @@ public struct StudyGroupsView: View {
         } else {
             List(viewModel.myGroups) { group in
                 NavigationLink(destination: StudyGroupDetailView(
+                    activity: activity,
                     groupId: group.id,
                     studyGroup: group,
                     currentUserId: userId,

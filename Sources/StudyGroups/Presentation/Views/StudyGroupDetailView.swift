@@ -20,7 +20,10 @@ public struct StudyGroupDetailView: View {
     @State private var showEditView = false
     @Environment(\.dismiss) private var dismiss
     
+    private let activity: GroupActivity
+
     public init(
+        activity: GroupActivity,
         groupId: String,
         studyGroup: StudyGroup,
         currentUserId: String,
@@ -32,6 +35,7 @@ public struct StudyGroupDetailView: View {
         deleteStudyGroupUseCase: DeleteStudyGroupUseCase? = nil,
         updateStudyGroupUseCase: UpdateStudyGroupUseCase? = nil
     ) {
+        self.activity = activity
         self.groupId = groupId
         _studyGroup = State(initialValue: studyGroup)
         self.currentUserId = currentUserId
@@ -67,10 +71,10 @@ public struct StudyGroupDetailView: View {
             
             // Tab Content
             TabView(selection: $selectedTab) {
-                GroupChatView(groupId: groupId)
+                GroupChatView(groupId: groupId, userId: currentUserId, activity: activity)
                     .tag(0)
                 
-                GroupSessionsView(groupId: groupId)
+                GroupSessionsView(groupId: groupId, userId: currentUserId, activity: activity)
                     .tag(1)
                 
                 GroupMembersView(
@@ -264,70 +268,6 @@ public struct StudyGroupDetailView: View {
                         print("⚠️ StudyGroupDetailView: Failed to refresh group - \(error)")
                     }
                 }
-            }
-        }
-    }
-}
-
-// MARK: - Group Chat View
-struct GroupChatView: View {
-    let groupId: String
-    
-    var body: some View {
-        VStack {
-            ScrollView {
-                Text("Chat will be implemented with real-time messaging")
-                    .padding()
-                    .foregroundColor(.secondary)
-            }
-            
-            HStack {
-                TextField("Type a message...", text: .constant(""))
-                    .textFieldStyle(.roundedBorder)
-                
-                Button(action: {}) {
-                    Image(systemName: "paperplane.fill")
-                }
-                .disabled(true)
-            }
-            .padding()
-        }
-    }
-}
-
-// MARK: - Group Sessions View
-struct GroupSessionsView: View {
-    let groupId: String
-    @State private var showScheduleSheet = false
-    
-    var body: some View {
-        VStack {
-            List {
-                Text("Upcoming study sessions will appear here")
-                    .foregroundColor(.secondary)
-            }
-            
-            Button(action: { showScheduleSheet = true }) {
-                Label("Schedule Session", systemImage: "calendar.badge.plus")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .padding()
-        }
-        .sheet(isPresented: $showScheduleSheet) {
-            NavigationStack {
-                Text("Schedule Session View")
-                    .navigationTitle("Schedule Session")
-                    #if os(iOS)
-                    .navigationBarTitleDisplayMode(.inline)
-                    #endif
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Cancel") {
-                                showScheduleSheet = false
-                            }
-                        }
-                    }
             }
         }
     }

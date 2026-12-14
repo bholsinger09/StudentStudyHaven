@@ -13,68 +13,43 @@ public class AppState: ObservableObject {
     @Published public var currentUser: User?
     @Published public var isAuthenticated: Bool = false
 
-    // Dependencies
-    public let authRepository: AuthRepositoryProtocol
-    public let userRepository: UserRepositoryProtocol
-    public let classRepository: ClassRepositoryProtocol
-    public let assignmentRepository: AssignmentRepositoryProtocol
-    public let flashcardRepository: FlashcardRepositoryProtocol
-    public let noteRepository: NoteRepositoryProtocol
-    public let studyGroupRepository: StudyGroupRepositoryProtocol
-    public let studySessionRepository: GroupStudySessionRepositoryProtocol
-    public let groupMessageRepository: GroupMessageRepositoryProtocol
+    private var data = DependencyContainer.shared
+    var isDemo: Bool { currentUser?.id == MockAuthRepositoryImpl.demoUserID }
+    var studyMaterialClassID: String { isDemo ? "sample-biology" : currentUser?.collegeId ?? "" }
+
+    public var authRepository: AuthRepositoryProtocol { DependencyContainer.shared.authRepository }
+    public var userRepository: UserRepositoryProtocol { data.userRepository }
+    public var classRepository: ClassRepositoryProtocol { data.classRepository }
+    public var assignmentRepository: AssignmentRepositoryProtocol { data.assignmentRepository }
+    public var flashcardRepository: FlashcardRepositoryProtocol { data.flashcardRepository }
+    public var noteRepository: NoteRepositoryProtocol { data.noteRepository }
+    public var studyGroupRepository: StudyGroupRepositoryProtocol { data.studyGroupRepository }
+    public var studySessionRepository: GroupStudySessionRepositoryProtocol { data.studySessionRepository }
+    public var groupMessageRepository: GroupMessageRepositoryProtocol { data.groupMessageRepository }
 
     public init() {
-        print("🎯 AppState.init() - Application initializing...")
-        
-        // Initialize with Firebase repositories for Study Groups, mocks for others
-        let container = DependencyContainer.shared
-        self.authRepository = container.authRepository
-        self.userRepository = container.userRepository
-        self.classRepository = container.classRepository
-        self.assignmentRepository = container.assignmentRepository
-        self.flashcardRepository = container.flashcardRepository
-        self.noteRepository = container.noteRepository
-        self.studyGroupRepository = container.studyGroupRepository
-        self.studySessionRepository = container.studySessionRepository
-        self.groupMessageRepository = container.groupMessageRepository
-        
-        print("🎯 AppState: All repositories initialized")
-
-        Task {
-            // Initialize CloudKit for iCloud integration
-            print("🎯 AppState: Starting CloudKit initialization task...")
-            do {
-                print("🎯 AppState: Calling CloudKitManager.shared.initialize()...")
-                try await CloudKitManager.shared.initialize()
-                print("✅ AppState: CloudKit initialized successfully!")
-            } catch {
-                print("❌ AppState: CloudKit initialization failed: \(error)")
-                let nsError = error as NSError
-                print("   Domain: \(nsError.domain)")
-                print("   Code: \(nsError.code)")
-            }
-            
-            print("🎯 AppState: Checking authentication status...")
-            await checkAuthStatus()
-        }
+        Task { await checkAuthStatus() }
     }
 
     func checkAuthStatus() async {
-        if let session = await authRepository.getCurrentSession() {
-            currentUser = session.user
-            isAuthenticated = true
+        if let session = await authRepository.getCurrentSession(), currentUser == nil {
+            login(user: session.user)
         }
     }
 
     public func login(user: User) {
-        print("🔐 AppState.login() - User logging in: \(user.id)")
+        let demo = user.id == MockAuthRepositoryImpl.demoUserID
+        data = demo ? DependencyContainer(sampleUser: user) : .shared
         currentUser = user
         isAuthenticated = true
-        // Notify ErrorMonitor that user is logged in
+        guard !demo else { return }
         Task {
-            print("🔐 AppState.login() - Notifying ErrorMonitor of login")
             await ErrorMonitor.shared.setUserLoggedIn(true)
+            do {
+                try await CloudKitManager.shared.initialize()
+            } catch {
+                print("CloudKit initialization failed (code \((error as NSError).code))")
+            }
         }
     }
 
@@ -83,6 +58,7 @@ public class AppState: ObservableObject {
         try? await authRepository.logout()
         if let user = currentUser { await AssignmentAlerts.reconcile(user: user.id, active: []) }
         GoalSnapshot.publish(minutes: 0, goal: 0)
+        data = .shared
         currentUser = nil
         isAuthenticated = false
         // Notify ErrorMonitor that user is logged out

@@ -3,6 +3,7 @@ import Foundation
 
 /// Mock implementation of AuthRepository for development and testing
 public final class MockAuthRepositoryImpl: AuthRepositoryProtocol {
+    package static let demoUserID = "demo-user-123"
     private var currentSession: AuthSession?
     private var users: [String: (User, String)] = [:]  // email -> (user, password)
     private var appleUsers: [String: User] = [:]  // appleUserID -> user
@@ -10,7 +11,7 @@ public final class MockAuthRepositoryImpl: AuthRepositoryProtocol {
     public init() {
         // Pre-populate with a default test user for demos and code reviews
         let testUser = User(
-            id: "demo-user-123",
+            id: Self.demoUserID,
             email: "demo@studyhaven.com",
             name: "Demo User",
             collegeId: "Boise State University"

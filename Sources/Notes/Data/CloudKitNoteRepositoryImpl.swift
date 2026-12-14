@@ -71,18 +71,15 @@ public class CloudKitNoteRepositoryImpl: NoteRepositoryProtocol {
     
     /// Get notes linked to a specific note
     public func getLinkedNotes(for noteId: String) async throws -> [Note] {
-        let predicate = NSPredicate(format: "linkedNoteIds CONTAINS %@", noteId)
-        let records = try await cloudKitManager.query(
-            recordType: recordType,
-            predicate: predicate
-        )
-        
+        // The deployed links field is JSON text. Match whole IDs after decoding.
+        let records = try await cloudKitManager.query(recordType: recordType)
         return records.compactMap { Note.fromCKRecord($0) }
+            .filter { $0.linkedNoteIds.contains(noteId) }
     }
     
     /// Create a new note
     public func createNote(_ note: Note) async throws -> Note {
-        let record = note.toCKRecord()
+        let record = try note.toCKRecord()
         
         _ = try await cloudKitManager.save(record: record)
         noteCache[note.id] = note
@@ -95,9 +92,9 @@ public class CloudKitNoteRepositoryImpl: NoteRepositoryProtocol {
     
     /// Update an existing note
     public func updateNote(_ note: Note) async throws -> Note {
-        let record = note.toCKRecord()
+        let record = try note.toCKRecord()
         
-        _ = try await cloudKitManager.save(record: record)
+        try await cloudKitManager.update(record, optionalFields: [])
         noteCache[note.id] = note
         
         // Notify subscribers
@@ -126,21 +123,15 @@ public class CloudKitNoteRepositoryImpl: NoteRepositoryProtocol {
     
     /// Search notes by query text
     public func searchNotes(query: String, classId: String?) async throws -> [Note] {
-        var predicateFormat = "content CONTAINS %@ OR title CONTAINS %@"
-        var predicateArgs: [Any] = [query, query]
-        
-        if let classId = classId {
-            predicateFormat += " AND classId == %@"
-            predicateArgs.append(classId)
+        let predicate = classId.map { NSPredicate(format: "classId == %@", $0) }
+            ?? NSPredicate(value: true)
+        let records = try await cloudKitManager.query(recordType: recordType, predicate: predicate)
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        return records.compactMap { Note.fromCKRecord($0) }.filter { note in
+            term.isEmpty || note.title.localizedCaseInsensitiveContains(term)
+                || note.content.localizedCaseInsensitiveContains(term)
+                || note.tags.contains { $0.localizedCaseInsensitiveContains(term) }
         }
-        
-        let predicate = NSPredicate(format: predicateFormat, argumentArray: predicateArgs)
-        let records = try await cloudKitManager.query(
-            recordType: recordType,
-            predicate: predicate
-        )
-        
-        return records.compactMap { Note.fromCKRecord($0) }
     }
     
     // MARK: - Observers
@@ -171,7 +162,7 @@ public class CloudKitNoteRepositoryImpl: NoteRepositoryProtocol {
 
 extension Note {
     /// Convert Note to CKRecord for CloudKit storage
-    func toCKRecord() -> CKRecord {
+    func toCKRecord() throws -> CKRecord {
         let recordID = CKRecord.ID(recordName: id)
         let record = CKRecord(recordType: CloudKitRecord.RecordType.note.rawValue, recordID: recordID)
         
@@ -183,18 +174,20 @@ extension Note {
         record["createdAt"] = createdAt
         record["updatedAt"] = updatedAt
         
-        // Encode linked notes and tags
-        if !linkedNoteIds.isEmpty {
-            record["linkedNoteIds"] = linkedNoteIds as NSArray
-        }
-        
-        if !tags.isEmpty {
-            record["tags"] = tags as NSArray
-        }
-        
+        // Preserve the deployed spelling. Write [] explicitly when the last item is removed.
+        let encoder = JSONEncoder()
+        record["linkedNotesIds"] = String(decoding: try encoder.encode(linkedNoteIds), as: UTF8.self)
+        record["tags"] = String(decoding: try encoder.encode(tags), as: UTF8.self)
+
         return record
     }
     
+    private static func strings(from value: Any?) -> [String] {
+        if let list = value as? [String] { return list }
+        guard let text = value as? String, !text.isEmpty else { return [] }
+        return (try? JSONDecoder().decode([String].self, from: Data(text.utf8))) ?? [text]
+    }
+
     /// Create Note from CKRecord
     static func fromCKRecord(_ record: CKRecord) -> Note? {
         let id = record.recordID.recordName
@@ -207,8 +200,8 @@ extension Note {
             return nil
         }
         
-        let linkedNoteIds = (record["linkedNoteIds"] as? [String]) ?? []
-        let tags = (record["tags"] as? [String]) ?? []
+        let linkedNoteIds = strings(from: record["linkedNotesIds"] ?? record["linkedNoteIds"])
+        let tags = strings(from: record["tags"])
         
         return Note(
             id: id,

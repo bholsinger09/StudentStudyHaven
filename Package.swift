@@ -58,6 +58,11 @@ let package = Package(
             ],
             path: "Sources/StudentStudyHavenCore"),
 
+        .testTarget(
+            name: "ReviewAccessTests",
+            dependencies: ["StudentStudyHavenCore", "Authentication", "Core"],
+            path: "Tests/ReviewAccessTests"),
+
         // MARK: - Core Module
         .target(
             name: "Core",

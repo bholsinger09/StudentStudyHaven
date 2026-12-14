@@ -8,9 +8,16 @@ public class MockAssignmentRepository: AssignmentRepositoryProtocol {
     private var cancellables = Set<AnyCancellable>()
     
     private let storageKey = "MockAssignmentRepository_Assignments"
-    private let userDefaultsDefaults = UserDefaults.standard
+    private let storage: UserDefaults?
     
+    package init(samples: [Assignment]) {
+        storage = nil
+        assignments = samples
+        assignmentsSubject.send(samples)
+    }
+
     public init() {
+        storage = .standard
         // Load persisted assignments from UserDefaults
         loadFromStorage()
         assignmentsSubject.send(assignments)
@@ -19,7 +26,7 @@ public class MockAssignmentRepository: AssignmentRepositoryProtocol {
     // MARK: - Storage
     
     private func loadFromStorage() {
-        if let data = userDefaultsDefaults.data(forKey: storageKey) {
+        if let data = storage?.data(forKey: storageKey) {
             do {
                 let decoder = JSONDecoder()
                 self.assignments = try decoder.decode([Assignment].self, from: data)
@@ -34,7 +41,7 @@ public class MockAssignmentRepository: AssignmentRepositoryProtocol {
         do {
             let encoder = JSONEncoder()
             let data = try encoder.encode(assignments)
-            userDefaultsDefaults.set(data, forKey: storageKey)
+            storage?.set(data, forKey: storageKey)
         } catch {
             print("Error saving assignments to storage: \(error)")
         }

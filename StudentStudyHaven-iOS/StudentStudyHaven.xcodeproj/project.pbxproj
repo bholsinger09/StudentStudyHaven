@@ -104,7 +104,6 @@
 			children = (
 				011BDBB248C2B081F6E9C259 /* HavenWidget.swift */,
 			);
-			name = HavenWidget;
 			path = HavenWidget;
 			sourceTree = "<group>";
 		};
@@ -190,7 +189,7 @@
 			);
 			mainGroup = E1000000000000000000000000000010;
 			packageReferences = (
-				3660E7713057454C006DEB60 /* XCLocalSwiftPackageReference ".." */,
+				3660E7713057454C006DEB60 /* XCLocalSwiftPackageReference "../" */,
 			);
 			productRefGroup = 3660E77030574475006DEB60 /* Products */;
 			projectDirPath = "";
@@ -254,18 +253,18 @@
 		5151AB6B13DCABC80611423C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = HavenWidget/HavenWidget.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = PL58734CZ4;
 				GENERATE_INFOPLIST_FILE = YES;
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				PRODUCT_NAME = HavenWidget;
 				INFOPLIST_FILE = HavenWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MARKETING_VERSION = 6.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bholsinger.studentstudyhaven.widget;
+				PRODUCT_NAME = HavenWidget;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				SWIFT_VERSION = 5.0;
@@ -276,18 +275,18 @@
 		71E347DFCC1C744951AC6008 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = HavenWidget/HavenWidget.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = PL58734CZ4;
 				GENERATE_INFOPLIST_FILE = YES;
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				PRODUCT_NAME = HavenWidget;
 				INFOPLIST_FILE = HavenWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MARKETING_VERSION = 6.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bholsinger.studentstudyhaven.widget;
+				PRODUCT_NAME = HavenWidget;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				SWIFT_VERSION = 5.0;
@@ -397,7 +396,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		3660E7713057454C006DEB60 /* XCLocalSwiftPackageReference ".." */ = {
+		3660E7713057454C006DEB60 /* XCLocalSwiftPackageReference "../" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../;
 		};
@@ -406,7 +405,7 @@
 /* Begin XCSwiftPackageProductDependency section */
 		3660E77330574659006DEB60 /* StudentStudyHavenCore */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 3660E7713057454C006DEB60 /* XCLocalSwiftPackageReference ".." */;
+			package = 3660E7713057454C006DEB60 /* XCLocalSwiftPackageReference "../" */;
 			productName = StudentStudyHavenCore;
 		};
 /* End XCSwiftPackageProductDependency section */

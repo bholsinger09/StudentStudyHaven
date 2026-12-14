@@ -16,6 +16,7 @@ public actor CloudKitManager {
         case notSignedIn
         case recordNotFound
         case networkError(Error)
+        case queryFailed(String, Error)
         case invalidData(String)
         case unknownError(Error)
         
@@ -27,6 +28,8 @@ public actor CloudKitManager {
                 return "Record not found in CloudKit"
             case .networkError(let error):
                 return "Network error: \(error.localizedDescription)"
+            case .queryFailed(let recordType, let error):
+                return "CloudKit couldn’t load \(recordType) records. \(error.localizedDescription)"
             case .invalidData(let message):
                 return "Invalid data: \(message)"
             case .unknownError(let error):
@@ -99,21 +102,23 @@ public actor CloudKitManager {
         }
     }
     
+    /// Apply modeled fields to the server record so CloudKit receives its change tag.
+    public func update(_ draft: CKRecord, optionalFields: [String]) async throws {
+        let current = try await fetchRecord(withID: draft.recordID)
+        guard current.recordType == draft.recordType else {
+            throw CloudKitError.invalidData("Unexpected record type")
+        }
+        for field in Set(draft.allKeys() + optionalFields) {
+            current[field] = draft[field]
+        }
+        _ = try await save(record: current)
+    }
+
     /// Save a record to private database
     public func save(record: CKRecord) async throws -> CKRecord {
         do {
             let logMsg = "💾 CloudKitManager.save() - Saving record: \(record.recordID.recordName)\n   Record Type: \(record.recordType)\n   Zone: \(record.recordID.zoneID)\n   Container ID: \(container.containerIdentifier ?? "UNKNOWN")\n   Database: Private\n   Database Object: \(privateDatabase)\n   Database Config: \(privateDatabase.databaseScope)"
             logManager.log(logMsg, level: "INFO")
-            
-            var fieldsLog = "   Fields:"
-            for key in record.allKeys() {
-                if let value = record[key] {
-                    fieldsLog += "\n      \(key): \(value)"
-                } else {
-                    fieldsLog += "\n      \(key): nil"
-                }
-            }
-            logManager.log(fieldsLog, level: "INFO")
             
             logManager.log("💾 About to call privateDatabase.save()... Timestamp: \(Date().ISO8601Format())", level: "INFO")
             
@@ -167,54 +172,31 @@ public actor CloudKitManager {
         }
     }
     
-    /// Query records from private database using CKQueryOperation
+    /// Consume every page before callers filter or sort the results locally.
     public func query(recordType: String, predicate: NSPredicate = NSPredicate(value: true)) async throws -> [CKRecord] {
-        let logMsg = "🌐 CloudKitManager.query() START\n   recordType: \(recordType)\n   predicate: \(predicate)\n   Database: \(privateDatabase)\n   Container: \(container.containerIdentifier ?? "UNKNOWN")"
-        logManager.log(logMsg, level: "INFO")
-        
-        let logMgr = logManager  // Capture for closure
-        
-        return try await withCheckedThrowingContinuation { continuation in
-            let query = CKQuery(recordType: recordType, predicate: predicate)
-            let operation = CKQueryOperation(query: query)
-            
-            var results: [CKRecord] = []
-            
-            operation.recordMatchedBlock = { _, result in
-                if case .success(let record) = result {
-                    let msg = "🌐 Query matched record: \(record.recordID.recordName)\n   Type: \(record.recordType)"
-                    logMgr.log(msg, level: "INFO")
-                    results.append(record)
+        let query = CKQuery(recordType: recordType, predicate: predicate)
+        var records: [CKRecord] = []
+        do {
+            var page = try await privateDatabase.records(matching: query)
+            while true {
+                try Task.checkCancellation()
+                for (_, result) in page.matchResults {
+                    records.append(try result.get())
                 }
+                guard let cursor = page.queryCursor else { return records }
+                page = try await privateDatabase.records(continuingMatchFrom: cursor)
             }
-            
-            operation.queryResultBlock = { result in
-                do {
-                    _ = try result.get()
-                    let completeMsg = "🌐 CloudKitManager.query() COMPLETED\n   Total Results: \(results.count)\n   RecordType: \(recordType)"
-                    logMgr.log(completeMsg, level: "INFO")
-                    continuation.resume(returning: results)
-                } catch {
-                    let nsError = error as NSError
-                    // Ignore cancelled operations (code 20)
-                    if nsError.code == 20 {
-                        let msg = "⚠️ CloudKitManager.query() - Operation cancelled (expected on view dismiss)"
-                        logMgr.log(msg, level: "WARN")
-                        continuation.resume(returning: results) // Return partial results
-                    } else {
-                        let errMsg = "❌ CloudKitManager.query() ERROR\n   Error: \(error)\n   Domain: \(nsError.domain)\n   Code: \(nsError.code)\n   Description: \(error.localizedDescription)"
-                        logMgr.log(errMsg, level: "ERROR")
-                        
-                        continuation.resume(throwing: CloudKitError.networkError(error))
-                    }
-                }
-            }
-            
-            logMgr.log("🌐 Adding query operation to database: \(operation)", level: "INFO")
-            privateDatabase.add(operation)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            #if DEBUG
+            let failure = error as NSError
+            print("CloudKit private query failed for \(recordType) (\(failure.domain) \(failure.code))")
+            #endif
+            throw CloudKitError.queryFailed(recordType, error)
         }
     }
-    
+
     /// Subscribe to record type changes
     public func subscribe(toRecordType recordType: String) async throws {
         // Note: Subscriptions in CloudKit require push notifications to be set up

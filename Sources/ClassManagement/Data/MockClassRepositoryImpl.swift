@@ -11,9 +11,15 @@ public final class MockClassRepositoryImpl: ClassRepositoryProtocol {
     private var isObserving = false
     
     private let storageKey = "MockClassRepository_Classes"
-    private let userDefaultsDefaults = UserDefaults.standard
+    private let storage: UserDefaults?
+
+    package init(samples: [Class]) {
+        storage = nil
+        for item in samples { classes[item.id] = item }
+    }
 
     public init() {
+        storage = .standard
         // Load persisted classes from UserDefaults
         loadFromStorage()
     }
@@ -21,7 +27,7 @@ public final class MockClassRepositoryImpl: ClassRepositoryProtocol {
     // MARK: - Storage
     
     private func loadFromStorage() {
-        if let data = userDefaultsDefaults.data(forKey: storageKey) {
+        if let data = storage?.data(forKey: storageKey) {
             do {
                 let decoder = JSONDecoder()
                 let classes = try decoder.decode([Class].self, from: data)
@@ -38,7 +44,7 @@ public final class MockClassRepositoryImpl: ClassRepositoryProtocol {
         do {
             let encoder = JSONEncoder()
             let data = try encoder.encode(Array(classes.values))
-            userDefaultsDefaults.set(data, forKey: storageKey)
+            storage?.set(data, forKey: storageKey)
         } catch {
             print("Error saving classes to storage: \(error)")
         }

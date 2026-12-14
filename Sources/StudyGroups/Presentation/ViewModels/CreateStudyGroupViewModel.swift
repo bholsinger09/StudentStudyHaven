@@ -80,22 +80,6 @@ public final class CreateStudyGroupViewModel: ObservableObject {
             #endif
             LogManager.shared.log("✅ CreateStudyGroupViewModel: Group object created successfully (ID: \(group.id))", level: "INFO")
             
-            // VERIFY: Try to fetch the record back immediately to confirm it was saved
-            do {
-                LogManager.shared.log("🔍 VERIFY: Attempting to fetch saved record by ID: \(group.id)", level: "INFO")
-                let recordID = CKRecord.ID(recordName: group.id)
-                let _ = try await CloudKitManager.shared.fetchRecord(withID: recordID)
-                LogManager.shared.log("✅ VERIFY: Record fetch successful - record EXISTS in CloudKit!", level: "INFO")
-            } catch {
-                LogManager.shared.log("❌ VERIFY: Record fetch FAILED - record does NOT exist in CloudKit!\n   Error: \(error.localizedDescription)", level: "ERROR")
-            }
-            
-            // Wait a brief moment for CloudKit to sync
-            try await Task.sleep(for: .milliseconds(500))
-            #if DEBUG
-            print("✅ CreateStudyGroupViewModel: Waited for CloudKit sync")
-            #endif
-            
             // Refresh the groups list so observers get the new group
             do {
                 LogManager.shared.logRefreshStart(userId: userId)

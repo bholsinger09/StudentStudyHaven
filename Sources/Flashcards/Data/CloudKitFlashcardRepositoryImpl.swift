@@ -94,7 +94,7 @@ public class CloudKitFlashcardRepositoryImpl: FlashcardRepositoryProtocol {
     public func updateFlashcard(_ flashcard: Flashcard) async throws -> Flashcard {
         let record = flashcard.toCKRecord()
         
-        _ = try await cloudKitManager.save(record: record)
+        try await cloudKitManager.update(record, optionalFields: ["lastReviewedAt", "noteIds", "reviewData"])
         flashcardCache[flashcard.id] = flashcard
         
         // Notify subscribers
@@ -166,6 +166,10 @@ extension Flashcard {
             record["lastReviewedAt"] = lastReviewedAt
         }
         
+        if let reviewData {
+            record["reviewData"] = try? JSONEncoder().encode(reviewData)
+        }
+
         // Encode arrays
         if !noteIds.isEmpty {
             record["noteIds"] = noteIds as NSArray
@@ -189,6 +193,9 @@ extension Flashcard {
         let lastReviewedAt = record["lastReviewedAt"] as? Date
         let noteIds = (record["noteIds"] as? [String]) ?? []
         
+        let reviewData = (record["reviewData"] as? Data).flatMap {
+            try? JSONDecoder().decode(ReviewData.self, from: $0)
+        }
         return Flashcard(
             id: id,
             classId: classId,
@@ -197,6 +204,7 @@ extension Flashcard {
             back: back,
             noteIds: noteIds,
             lastReviewedAt: lastReviewedAt,
+            reviewData: reviewData,
             createdAt: createdAt,
             updatedAt: updatedAt
         )

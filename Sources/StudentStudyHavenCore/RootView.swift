@@ -21,6 +21,16 @@ public struct RootView: View {
         Group {
             if appState.isAuthenticated {
                 MainTabView()
+                    .safeAreaInset(edge: .top) {
+                        if appState.isDemo {
+                            HStack {
+                                Text("Demo · Sample data resets on sign out")
+                                Spacer()
+                                Button("Sign Out") { Task { await appState.logout() } }
+                            }
+                            .font(.caption).padding(10).background(.regularMaterial)
+                        }
+                    }
                     .sheet(isPresented: $showOnboarding) {
                         OnboardingView()
                     }
@@ -307,9 +317,9 @@ struct NotesTab: View {
                         getNotesUseCase: GetNotesUseCase(noteRepository: appState.noteRepository),
                         deleteNoteUseCase: DeleteNoteUseCase(
                             noteRepository: appState.noteRepository),
-                        classId: appState.currentUser?.collegeId ?? ""
+                        classId: appState.studyMaterialClassID
                     ),
-                    classId: appState.currentUser?.collegeId ?? "",
+                    classId: appState.studyMaterialClassID,
                     userId: userId,
                     createNoteUseCase: CreateNoteUseCase(noteRepository: appState.noteRepository),
                     updateNoteUseCase: UpdateNoteUseCase(noteRepository: appState.noteRepository)
@@ -368,7 +378,7 @@ struct FlashcardsTab: View {
                             flashcardRepository: appState.flashcardRepository),
                         createFlashcardUseCase: CreateFlashcardUseCase(
                             flashcardRepository: appState.flashcardRepository),
-                        classId: appState.currentUser?.collegeId ?? "",
+                        classId: appState.studyMaterialClassID,
                         userId: userId
                     )
                 )
@@ -486,6 +496,12 @@ struct StudyGroupsTab: View {
                 let rawCollegeId = appState.currentUser?.collegeId ?? ""
                 let collegeId = rawCollegeId.isEmpty ? "Boise State University" : rawCollegeId
                 StudyGroupsView(
+                    activity: GroupActivity(
+                        groups: appState.studyGroupRepository,
+                        messages: appState.groupMessageRepository,
+                        sessions: appState.studySessionRepository,
+                        senderName: appState.currentUser?.name ?? "Student",
+                        isDemo: appState.isDemo),
                     viewModel: StudyGroupListViewModel(
                         getStudyGroupsUseCase: GetStudyGroupsUseCase(
                             studyGroupRepository: appState.studyGroupRepository),

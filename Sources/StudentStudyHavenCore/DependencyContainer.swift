@@ -94,6 +94,35 @@ public class DependencyContainer {
     // MARK: - Initialization
     
     private init() {}
+
+    // Each demo session owns its repositories. Never change the shared container.
+    init(sampleUser user: User) {
+        useMockRepositories = true
+        let biology = Class(id: "sample-biology", userId: user.id, name: "Biology", courseCode: "BIO101")
+        classRepository = MockClassRepositoryImpl(samples: [biology])
+        var paper = Assignment(classId: biology.id, name: "Cellular respiration report",
+                               dueDate: Date().addingTimeInterval(172800), weight: 20, type: .project)
+        var plan = WorkPlan()
+        plan.status = .started
+        plan.steps = [ProjectStep(title: "Choose sources"), ProjectStep(title: "Write the discussion")]
+        plan.steps[0].done = true
+        paper.plan = plan
+        let quiz = Assignment(classId: biology.id, name: "Cell structure quiz",
+                              dueDate: Date().addingTimeInterval(-86400), score: 90, weight: 10, type: .quiz)
+        assignmentRepository = MockAssignmentRepository(samples: [paper, quiz])
+        let note = Note(classId: biology.id, userId: user.id, title: "Cellular respiration",
+                        content: "Glycolysis occurs in the cytoplasm. The citric acid cycle occurs in the mitochondrial matrix.",
+                        tags: ["Biology"])
+        noteRepository = MockNoteRepositoryImpl(samples: [note])
+        flashcardRepository = MockFlashcardRepositoryImpl(samples: [
+            Flashcard(classId: biology.id, userId: user.id, front: "Where does glycolysis occur?",
+                      back: "In the cytoplasm.", noteIds: [note.id])
+        ])
+        studyGroupRepository = MockStudyGroupRepositoryImpl(samples: [
+            StudyGroup(name: "Biology study circle", classId: biology.id, collegeId: user.collegeId ?? "",
+                       createdBy: user.id, memberIds: [user.id])
+        ])
+    }
     
     /// Reset all repository instances (useful for testing or switching modes)
     public func reset() {
